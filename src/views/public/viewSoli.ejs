@@ -1,150 +1,108 @@
-<!DOCTYPE html>
-<html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <link rel="stylesheet" href="/stylesheets/viewSoli.css" />
-    <script
-      src="https://code.iconify.design/iconify-icon/1.0.7/iconify-icon.min.js"
-      await
-    ></script>
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-           
-  <body>
-    <div class="horizontal">
-      <div class="logo">
-          <div class="logo"><img src="/images/logo.webp" alt="Logo da ContrataDev" /></div>
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Projetos | Contrata-Dev</title>
+  <link rel="stylesheet" href="/stylesheets/HomeD.css">
+  <link rel="stylesheet" href="/stylesheets/HomeE.css">
+</head>
+<body>
+  <% if (dashboard) { %><%- include("../header", { home: dashboard }) %><% } %>
+  <main class="wrap narrow">
+    <a class="back" href="<%= dashboard || '/' %>">← Voltar</a>
+    <h1><%= project.title %></h1>
+    <% if (project.Client) { %>
+      <a class="link" href="/contratante/<%= project.Client.id %>"><%= project.Client.companyName || 'Perfil do contratante' %> →</a>
+    <% } %>
+    <% if ((canDelete || member) && ['in_progress','completed'].includes(project.status)) { %>
+      <div class="tools"><a class="primary" href="/projeto/<%= project.id %>/quadro">Área de trabalho →</a></div>
+    <% } %>
+    <div class="sheet">
+      <div class="meta">
+        <strong><%= project.budget != null ? Number(project.budget).toLocaleString('pt-BR',{style:'currency',currency:'BRL'}) : 'Orçamento a combinar' %></strong>
+        <span><%= project.deadline ? 'Prazo · ' + new Date(project.deadline).toLocaleDateString('pt-BR',{timeZone:'UTC'}) : 'Sem prazo definido' %></span>
+      </div>
+      <div>
+        <h2>Descrição</h2>
+        <p class="description"><%= project.description || 'Sem descrição' %></p>
+      </div>
+      <% if (project.technologies) { %>
+        <div class="tech">
+          <% for (const t of project.technologies.split(',').filter(Boolean)) { %><span><%= t %></span><% } %>
+        </div>
+      <% } %>
+      <% for (const dev of acceptedDevs) { %>
+        <div class="candidate">
+          <% if (dev.avatar) { %><img src="<%= dev.avatar %>" alt=""><% } %>
+          <div>
+            <small>Equipe do projeto</small>
+            <h3><a class="link" href="/developer/<%= dev.id %>"><%= dev.name %> →</a></h3>
+            <p><%= dev.techs.join(' · ') %></p>
+            <% if (canDelete) { %><a class="link" href="/conversa/<%= dev.proposalId %>">Conversa privada →</a><% } %>
+          </div>
+        </div>
+      <% } %>
+      <% if (dashboard && (canDelete || member || (dashboard === '/develop/dashboard' && project.status === 'open'))) { %>
+        <% for (const file of files) { %><a class="link" href="/anexo/<%= file.id %>">Baixar · <%= file.filename %></a><% } %>
+      <% } %>
+      <% if ((member || canDelete) && acceptedDevs.length > 1) { %>
+        <a class="primary" href="/conversa/equipe/<%= project.id %>">Abrir grupo da equipe</a>
+      <% } %>
+      <% if (application) { %><%- include('../proposal', { proposal: application }) %><a class="link" href="/conversa/<%= application.id %>">Conversar com o contratante →</a><% } %>
+      <% if (project.status === 'completed') for (const target of targets) {
+        const reviewed = reviews.find(r => r.recipientId === target.userId); %>
+        <% if (reviewed) { %><p>Sua avaliação de <%= target.name %> · <%= reviewed.stars %> de 5</p><% } else { %>
+          <form method="post" action="/avaliar/<%= target.proposalId %>" class="records">
+            <label>Avaliar <%= target.name %>
+              <select name="stars" required><option value="">Escolha a nota</option>
+              <% for (let i=5; i>0; i--) { %><option value="<%= i %>"><%= i %> de 5</option><% } %></select>
+            </label>
+            <label>Comentário público<textarea name="comment" rows="3" maxlength="500"></textarea></label>
+            <button class="primary">Publicar avaliação</button>
+          </form>
+        <% } %>
+      <% } %>
+      <div class="actions">
+        <% if (project.status === 'completed') { %>
+          <strong>Projeto concluído</strong>
+        <% } else if (acceptedDevs.length || project.status === 'in_progress') { %>
+          <strong>Em andamento</strong>
+          <% if (canDelete) { %>
+            <form method="post" action="/client/solicitacoes/<%= project.id %>/concluir" onsubmit="return confirm('Marcar este projeto como concluído?')">
+              <button class="primary">Concluir projeto</button>
+            </form>
+          <% } %>
+        <% } else if (canDelete) { %>
+          <form method="post" action="/client/solicitacoes/<%= project.id %>/delete" onsubmit="return confirm('Excluir o projeto e encerrar as candidaturas?')">
+            <button>Excluir projeto</button>
+          </form>
+          <a class="link" href="/client/solicitacoes/<%= project.id %>/editar">Editar projeto</a>
+          <% if (project.status === "open") { %><a class="primary" href="/client/applieds?projectId=<%= project.id %>">Ver candidaturas</a><% } %>
+        <% } else if (application) { %>
+          <strong><%= application.status === 'pending' ? 'Candidatura enviada' : 'Candidatura encerrada' %></strong>
+        <% } else if (project.status === 'open' && dashboard === '/develop/dashboard') { %>
+          <form method="post" class="records offer" action="/develop/apply">
+            <h2>Enviar proposta</h2>
+            <div class="pair">
+              <label>Valor solicitado (R$)<input type="number" min="0.01" step="0.01" name="price" placeholder="A combinar"></label>
+              <label>Prazo em dias<input type="number" min="1" max="9999" name="estimatedTime" placeholder="A combinar"></label>
+            </div>
+            <label>Apresentação<textarea name="coverLetter" maxlength="1500" rows="4" placeholder="Conte como você pretende realizar o projeto."></textarea></label>
+            <% if (portfolio.length) { %>
+              <strong>Trabalhos relacionados · até 5</strong>
+              <% for (const item of portfolio) { %>
+                <label class="remove"><input type="checkbox" name="samples" value="<%= item.id %>"><%= item.title || item.url %></label>
+              <% } %>
+            <% } %>
+            <input type="hidden" name="projectId" value="<%= project.id %>">
+            <button class="primary">Enviar proposta</button>
+          </form>
+        <% } else if (!dashboard) { %>
+          <a class="primary" href="/auth">Entrar</a>
+        <% } else { %><strong>Sem ações disponíveis</strong><% } %>
       </div>
     </div>
-
-    <div class="container">
-      <!-- Sidebar -->
-      <aside class="sidebar">
-        <nav>
-          <ul>
-            <li>
-              <a href="/" style="color:inherit; text-decoration:none; display:flex; gap:8px; align-items:center;">
-                <iconify-icon icon="tabler:home" width="24"></iconify-icon>
-                <span>Home</span>
-              </a>
-            </li>
-            <li>
-              <a href="/client/perfil" style="color:inherit; text-decoration:none; display:flex; gap:8px; align-items:center;">
-                <iconify-icon icon="iconamoon:profile-bold" width="24"></iconify-icon>
-                <span>Perfil</span>
-              </a>
-            </li>
-          </ul>
-        </nav>
-      </aside>
-
-      <main>
-        <section class="content">
-          <div>
-            <div class="voltar">
-              <a href="javascript:history.back()" style="color:inherit; text-decoration:none; display:flex; gap:8px; align-items:center;">
-                <iconify-icon icon="iconamoon:arrow-left-2" width="20"></iconify-icon>
-                Voltar
-              </a>
-            </div>
-
-            <h2><%= project && project.title ? project.title : 'TÍTULO DA SOLICITAÇÃO' %></h2>
-
-            <span class="valor"><%= project && project.budget ? ('R$ ' + project.budget.toFixed(2)) : 'Sem orçamento' %></span>
-
-            <div class="desc">
-              <p>
-                <%= project && project.description ? project.description : 'Sem descrição disponível' %>
-              </p>
-            </div>
-
-            <% if (project && project.deadline) { %>
-              <div class="prazo">
-                <p><strong>Prazo:</strong> <%= new Date(project.deadline).toLocaleDateString() %></p>
-              </div>
-            <% } %>
-
-            <div class="tecnologia-and-action" style="margin-top:20px; display:flex; align-items:center; justify-content:space-between; gap:12px;">
-              <div class="tecnologia" style="flex:1;">
-                <p>Tecnologias que serão utilizadas:</p>
-                <div class="tech">
-                  <% if (typeof techIconMap !== 'undefined' && project && project.technologies) { %>
-                    <% project.technologies.split(',').filter(Boolean).forEach(function(t){ %>
-                      <% var iconName = techIconMap[t] || null; %>
-                      <% if (iconName) { %>
-                        <iconify-icon icon="<%= iconName %>" width="32" title="<%= t %>"></iconify-icon>
-                      <% } else { %>
-                        <span class="tech-chip"><%= t %></span>
-                      <% } %>
-                    <% }) %>
-                  <% } else if (project && project.technologies) { %>
-                    <% project.technologies.split(',').filter(Boolean).forEach(function(t){ %>
-                      <span class="tech-chip"><%= t %></span>
-                    <% }) %>
-                  <% } else { %>
-                    <p class="muted">Nenhuma tecnologia selecionada</p>
-                  <% } %>
-                </div>
-              </div>
-
-              <div class="tecnologia-action" style="flex:0 0 auto;">
-                <% if (canDelete) { %>
-                  <a href="/client/applieds?projectId=<%= project && project.id ? project.id : '' %>" class="button" style="text-decoration:none;">
-                    <button type="button">Ver candidatos</button>
-                  </a>
-                <% } %>
-              </div>
-            </div>
-            
-            <% if (acceptedDevs && acceptedDevs.length) { %>
-              <div class="accepted-devs" style="margin-top:16px;">
-                <h3>Desenvolvedor(es) Aceito(s)</h3>
-                <div class="accepted-list" style="display:flex; gap:12px; flex-wrap:wrap;">
-                  <% acceptedDevs.forEach(function(d){ %>
-                    <a href="/developer/<%= d.id %>" style="text-decoration:none; color:inherit; display:flex; gap:8px; align-items:center;">
-                      <div style="width:48px; height:48px; border-radius:50%; overflow:hidden; background:#eee;">
-                        <% if (d.avatar) { %>
-                          <img src="<%= d.avatar %>" style="width:48px; height:48px; object-fit:cover;" />
-                        <% } %>
-                      </div>
-                      <div>
-                        <div><strong><%= d.name %></strong></div>
-                        <div style="font-size:0.9rem; color:#666;">
-                          <% (d.techs||[]).slice(0,4).forEach(function(t){ %>
-                            <% var name = (t||'').trim(); var iconName = (typeof techIconMap !== 'undefined' && techIconMap[name]) ? techIconMap[name] : null; %>
-                            <% if (iconName) { %>
-                              <iconify-icon icon="<%= iconName %>" width="20" title="<%= name %>"></iconify-icon>
-                            <% } else { %>
-                              <span class="tech-chip"><%= name %></span>
-                            <% } %>
-                          <% }) %>
-                        </div>
-                      </div>
-                    </a>
-                  <% }) %>
-                </div>
-              </div>
-            <% } %>
-          </div>
-          <div class="btn-container">
-            <% if (canDelete) { %>
-              <form method="post" action="/client/solicitacoes/<%= project.id %>/delete" onsubmit="return confirm('Deseja realmente excluir esta solicitação?');">
-                <div class="button">
-                  <button type="submit">Excluir Solicitação</button>
-                </div>
-              </form>
-            <% } else { %>
-              <form method="post" action="/develop/apply" style="display:inline-block;">
-                <input type="hidden" name="projectId" value="<%= project && project.id ? project.id : '' %>">
-                <div class="button">
-                  <button type="submit">Aceitar</button>
-                </div>
-              </form>
-            <% } %>
-          </div>
-        </section>
-      </main>
-    </div>
-  </body>
+  </main>
+</body>
 </html>

@@ -1,3 +1,4 @@
+@import url("./theme.css");
 * {
 	margin: 0;
 	padding: 0;
@@ -13,8 +14,8 @@ body {
 		Roboto,
 		Arial,
 		sans-serif;
-	background-color: #0e1525;
-	color: #fff;
+	background-color: var(--navy);
+	color: var(--cream);
 	height: 100vh;
 	display: flex;
 	flex-direction: column;
@@ -27,7 +28,7 @@ body {
 	height: 61px;
 	display: flex;
 	align-items: center;
-	border-bottom: 1px solid #334155;
+	border-bottom: 1px solid var(--line);
 	padding: 0 20px;
 }
 
@@ -45,11 +46,11 @@ body {
 /* Sidebar */
 .sidebar {
 	width: 200px;
-	background-color: #0e1525;
+	background-color: var(--navy);
 	padding: 20px;
 	display: flex;
 	flex-direction: column;
-	border-right: 1px solid #334155;
+	border-right: 1px solid var(--line);
 	flex-shrink: 0;
 }
 
@@ -63,14 +64,14 @@ body {
 
 .sidebar li {
 	margin: 15px 0;
-	color: #797d89;
+	color: var(--secondary);
 	display: flex;
 	align-items: center;
 	cursor: pointer;
 }
 
 .sidebar li:hover {
-	color: #fff;
+	color: var(--cream);
 }
 
 .sidebar iconify-icon {
@@ -102,9 +103,7 @@ h2 {
 }
 
 .valor {
-	background: linear-gradient(to right, #54d39c, #01693a);
-	background-clip: text;
-	-webkit-text-fill-color: transparent;
+	color: var(--sand);
 	font-weight: bold;
 	font-size: 20px;
 	display: block;
@@ -112,11 +111,11 @@ h2 {
 }
 
 .desc {
-	background-color: #1c2333;
+	background-color: var(--panel);
 	padding: 15px;
 	border-radius: 5px;
 	margin-bottom: 20px;
-	border: 1px solid #334155;
+	border: 1px solid var(--line);
 	min-height: 100px;
 }
 
@@ -160,7 +159,7 @@ h2 {
 }
 
 .tech-chip {
-	background: #f7df1e;
+	background: var(--sand);
 	color: #000;
 	font-weight: 700;
 	border-radius: 6px;
@@ -181,7 +180,7 @@ h2 {
 	display: flex;
 	align-items: center;
 	gap: 5px;
-	color: #7b8497;
+	color: var(--secondary);
 	cursor: pointer;
 }
 
@@ -192,12 +191,12 @@ h2 {
 	gap: 5px;
 	margin-bottom: 20px;
 	cursor: pointer;
-	color: #797d89;
+	color: var(--secondary);
 	width: fit-content;
 }
 
 .voltar:hover {
-	color: #fff;
+	color: var(--cream);
 }
 
 /* Botão aceitar */
@@ -209,17 +208,17 @@ h2 {
 
 .button button {
 	border: none;
-	color: #fff;
+	color: var(--cream);
 	padding: 10px 30px;
 	cursor: pointer;
 	border-radius: 10px;
-	background-color: #f1662a;
+	background-color: var(--wine);
 	font-weight: bold;
 	font-size: 16px;
 }
 
 .button button:hover {
-	background-color: #e05a22;
+	background-color: var(--wine-hover);
 }
 
 /* Responsividade */
@@ -231,7 +230,7 @@ h2 {
 	.sidebar {
 		width: 100%;
 		border-right: none;
-		border-bottom: 1px solid #334155;
+		border-bottom: 1px solid var(--line);
 		padding: 10px 20px;
 	}
 

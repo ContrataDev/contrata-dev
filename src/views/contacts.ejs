@@ -1,0 +1,13 @@
+<% for (const item of items) { %>
+  <a href="<%= item.href %>" class="contact" <%= item === current ? 'aria-current=page' : '' %>>
+    <%- include('chat-avatar', { item }) %>
+    <div class="info">
+      <div><strong><%= item.name %></strong><small><%= item.stamp %></small></div>
+      <p><%= item.subtitle %></p>
+      <div><span><%= item.preview || 'Iniciar conversa' %></span>
+        <% if (item.unread) { %><b><%= item.unread %></b><% } %>
+      </div>
+    </div>
+  </a>
+<% } %>
+<p id="nothing" <%= items.length ? 'hidden' : '' %>><%= items.length ? 'Nenhuma conversa encontrada.' : 'Suas conversas aparecerão aqui após a primeira candidatura.' %></p>

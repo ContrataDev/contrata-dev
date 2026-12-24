@@ -1,0 +1,32 @@
+<div class="room">
+  <div class="room-head">
+    <a class="back" href="/central/conversas" aria-label="Voltar às conversas">←</a>
+    <%- include('../chat-avatar', { item: current }) %>
+    <div class="info">
+      <strong><%= active.name %></strong>
+      <p title="<%= active.members?.join(', ') || active.project.title %>"><%= active.members ? active.members.join(', ') : active.project.title %></p>
+    </div>
+    <a class="project-link" href="/solicitacao/<%= active.project.id %>">Ver projeto →</a>
+  </div>
+  <ol id="thread" role="log" aria-label="Mensagens" data-after="<%= messages.at(-1)?.id || 0 %>" data-day="<%= messages.at(-1)?.day || '' %>">
+    <% if (!messages.length) { %>
+      <li class="hint"><%= active.members ? 'As mensagens deste grupo são visíveis para toda a equipe.' : 'Conversa privada. Só vocês dois podem ler estas mensagens.' %></li>
+    <% } %>
+    <% messages.forEach((m, i) => { %>
+      <% if (messages[i-1]?.day !== m.day) { %><li class="date"><%= m.day %></li><% } %>
+      <li class="bubble <%= m.mine ? 'mine' : '' %>">
+        <% if (!m.mine && m.author) { %><strong><%= m.author %></strong><% } %>
+        <span><%= m.text %></span><small><%= m.time %></small>
+      </li>
+    <% }) %>
+  </ol>
+  <% if (active.writable) { %>
+    <form class="compose" method="post" action="<%= active.href %>">
+      <p role="alert" hidden></p>
+      <textarea name="text" rows="1" aria-label="Mensagem" placeholder="Digite uma mensagem" required maxlength="2000"></textarea>
+      <button aria-label="Enviar mensagem" title="Enviar mensagem">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3l18 9-18 9 3-9zM6 12h15"/></svg>
+      </button>
+    </form>
+  <% } else { %><p class="closed">Candidatura encerrada. Histórico disponível para leitura.</p><% } %>
+</div>

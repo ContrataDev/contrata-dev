@@ -1,0 +1,20 @@
+:root {
+  --navy: #101625;
+  --ink: #0a0e17;
+  --panel: #1a2130;
+  --line: #353944;
+  --cream: #f6ecdc;
+  --sand: #dfbf96;
+  --secondary: #c0bbb5;
+  --wine: #912f48;
+  --wine-hover: #a33b54;
+}
+:focus-visible { outline: 2px solid var(--sand); outline-offset: 3px }
+img[src^="/images/logo."] {
+  filter: brightness(0) invert(94%) sepia(12%) saturate(440%);
+}
+
+.ratings { margin-top:1.5rem; overflow-wrap:anywhere }
+.ratings article { margin-top:.75rem; padding:1rem; border-radius:.5rem; background:var(--panel) }
+.ratings strong { margin-right:1rem; color:var(--sand) }
+.ratings p { margin:.5rem 0 0; color:var(--secondary) }

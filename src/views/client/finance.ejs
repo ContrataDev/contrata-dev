@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Financeiro | Contrata-Dev</title>
+  <link rel="stylesheet" href="/stylesheets/HomeD.css">
+  <link rel="stylesheet" href="/stylesheets/HomeE.css">
+</head>
+<body>
+  <%- include("../header", { home: "/client/dashboard" }) %>
+  <main class="wrap narrow">
+    <a class="back" href="/client/dashboard">← Meus projetos</a>
+    <% const brl = n => n.toLocaleString('pt-BR',{ style:'currency',currency:'BRL' }); %>
+    <h1>Histórico financeiro</h1>
+    <p>Controle privado de pagamentos feitos fora da plataforma. Nenhuma transferência é realizada aqui.</p>
+    <div class="summary">
+      <div><small>Orçamentos em andamento</small><strong><%= brl(projects.filter(p=>p.status==='in_progress').reduce((s,p)=>s+Number(p.budget||0),0)) %></strong></div>
+      <div><small>Pagamentos registrados</small><strong><%= brl(payments.reduce((s,p)=>s+Math.round(Number(p.amount)*100),0)/100) %></strong></div>
+    </div>
+    <% if (projects.length) { %>
+      <form method="post" class="sheet">
+        <h2>Registrar pagamento</h2>
+        <label>Projeto<select name="projectId" required>
+          <% for (const p of projects) { %><option value="<%= p.id %>"><%= p.title %></option><% } %>
+        </select></label>
+        <div class="pair">
+          <label>Valor pago (R$)<input type="number" name="amount" min="0.01" step="0.01" required></label>
+          <label>Data<input type="date" name="paidOn" max="<%= new Date().toISOString().slice(0,10) %>" required></label>
+        </div>
+        <label>Observação<input name="note" maxlength="150" placeholder="Ex. Primeira entrega"></label>
+        <button class="primary">Registrar pagamento</button>
+      </form>
+    <% } else { %><p>Os lançamentos ficam disponíveis nos projetos em andamento e concluídos.</p><% } %>
+    <section>
+      <h2>Lançamentos</h2>
+      <div class="records">
+        <% if (!payments.length) { %><p>Nenhum pagamento registrado.</p><% } %>
+        <% for (const item of payments) { %>
+          <div class="row">
+            <div><strong><%= item.Project.title %></strong><p><%= item.paidOn.split('-').reverse().join('/') %> · <%= brl(Number(item.amount)) %></p><small><%= item.note %></small></div>
+            <form action="/client/financeiro/<%= item.id %>/remover" method="post" onsubmit="return confirm('Remover este registro do histórico?')"><button>Remover</button></form>
+          </div>
+        <% } %>
+      </div>
+    </section>
+  </main>
+</body>
+</html>

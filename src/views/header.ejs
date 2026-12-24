@@ -1,0 +1,18 @@
+<header>
+  <div class="wrap">
+    <a class="brand" href="<%= home %>"><img src="/images/logo.png" alt="Contrata-Dev"></a>
+    <nav aria-label="Conta">
+      <a href="/central/conversas" aria-label="Conversas" title="Conversas">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16v13H9l-5 4zM8 9h8M8 12h5"/></svg>
+      </a>
+      <a href="/central/avisos" id="alerts" aria-label="Notificações" title="Notificações">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 11a7 7 0 0 1 14 0l2 6H3zM10 20q2 3 4 0M12 2v2"/></svg>
+        <sup hidden></sup>
+      </a>
+      <form method="post" action="/auth/logout">
+        <button>Sair <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 4H4v16h6M9 12h12m-5-5 5 5-5 5"/></svg></button>
+      </form>
+    </nav>
+  </div>
+  <script defer src="/javascripts/activity.js"></script>
+</header>

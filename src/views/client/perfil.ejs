@@ -1,58 +1,51 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="pt-BR">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <script src="https://code.iconify.design/iconify-icon/1.0.7/iconify-icon.min.js" await></script>
-    <link rel="stylesheet" href="/stylesheets/Perfil.css" />
-    <title>Perfil do Cliente</title>
-  </head>
-  <body>
-    <div class="perfil-container">
-      <div class="voltar">
-        <a class="voltar" href="/client/dashboard">
-          <iconify-icon icon="iconamoon:arrow-left-2" width="20"></iconify-icon>
-          Voltar
-        </a>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="stylesheet" href="/stylesheets/projects.css">
+  <title>Contratante | Contrata-Dev</title>
+  <link rel="stylesheet" href="/stylesheets/HomeD.css">
+  <link rel="stylesheet" href="/stylesheets/HomeE.css">
+</head>
+<body>
+
+  <% if (owner) { %><%- include("../header", { home: "/client/dashboard" }) %><% } %>
+  <main class="wrap profile-page">
+
+    <a class="back" href="<%= owner ? '/client/dashboard' : '/auth' %>">← Voltar ao painel</a>
+    <%- include('../cover', { owner, cover }) %>
+    <div class="candidate identity">
+      <% if (avatar) { %><img src="<%= avatar %>" alt=""><% } else { %><span><%= user.name[0].toUpperCase() %></span><% } %>
+      <div>
+        <small><%= preferences.kind || 'Contratante' %> · Membro desde <%= user.createdAt.toLocaleDateString('pt-BR',{month:'long',year:'numeric'}) %></small>
+        <h1><%= employer.companyName || user.name %></h1>
+        <p><%= [employer.companyName && user.name, user.location].filter(Boolean).join(' · ') %></p>
       </div>
-
-      <div class="conteudo">
-        <div class="col-esquerda">
-          <div class="avatar">
-            <% if (client && client.avatar) { %>
-              <img src="<%= client.avatar %>" alt="" style="width:100%; height:100%; border-radius:50%; object-fit:cover;" />
-            <% } else { %>
-              <!-- no avatar -->
-            <% } %>
-          </div>
-
-          <h2><%= client && client.User ? client.User.name : 'Nome do Usuário' %></h2>
-
-          <div class="tecnologias">
-            <p>Empresa</p>
-            <div class="tech-icons">
-              <p class="muted"><%= client && client.companyName ? client.companyName : 'Sem empresa registrada' %></p>
-            </div>
-            <p>Faixa de orçamento: <%= client && client.budgetRange ? client.budgetRange : 'Não informado' %></p>
-          </div>
-
-          <a href="/client/edit-perfil" class="btn-editar">Editar Perfil</a>
-        </div>
-
-        <div class="col-direita">
-          <h2>Informações</h2>
-          <div class="info-box">
-            <p><strong>Email</strong></p>
-            <input type="text" value="<%= client && client.User ? client.User.email : 'nome@example.com.br' %>" readonly />
-
-            <p><strong>Empresa</strong></p>
-            <input type="text" value="<%= client && client.companyName ? client.companyName : '-' %>" readonly />
-
-            <p><strong>Faixa de orçamento</strong></p>
-            <input type="text" value="<%= client && client.budgetRange ? client.budgetRange : '-' %>" readonly />
-          </div>
-        </div>
-      </div>
+      <% if (owner) { %><a class="primary" href="/client/edit-perfil">Editar perfil</a><% } %>
     </div>
-  </body>
+    <%- include('../score', { reviews }) %>
+    <section class="sheet">
+      <div><h2>Sobre</h2><p class="description"><%= user.bio || 'Sem apresentação.' %></p></div>
+      <div class="tools">
+        <% if (website) { %><a class="link" target="_blank" rel="noopener" href="<%= website %>">Site ↗</a><% } %>
+        <% if (linkedin) { %><a class="link" target="_blank" rel="noopener" href="<%= linkedin %>">LinkedIn ↗</a><% } %>
+        <% if (owner) { %><a class="link" href="/contratante/<%= employer.id %>">Ver perfil público →</a><% } %>
+      </div>
+      <% if (owner) { %>
+        <div class="private"><small>Somente você</small><p><%= [user.email, preferences.phone, employer.budgetRange].filter(Boolean).join(' · ') %></p></div>
+      <% } %>
+    </section>
+    <section>
+      <h2>Projetos publicados · <%= projects.length %></h2>
+      <div class="records">
+        <% if (!projects.length) { %><p>Nenhum projeto publicado.</p><% } %>
+        <% for (const p of projects) { %>
+          <a class="row" href="/solicitacao/<%= p.id %>"><strong><%= p.title %></strong><b><%= ({open:'Aberto',in_progress:'Em andamento',completed:'Concluído'})[p.status] %> →</b></a>
+        <% } %>
+      </div>
+    </section>
+    <%- include('../reviews', { reviews }) %>
+  </main>
+</body>
 </html>

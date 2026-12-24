@@ -13,7 +13,9 @@
   },
   "scripts": {
     "start": "node bin/www",
-    "dev": "nodemon src/server.js",
+    "dev": "nodemon bin/www",
+    "test:web": "node --test tests/web.test.js",
+    "test:local": "node --test tests/web.test.js tests/marketplace.test.js",
     "test": "node tests/run-tests.js"
   },
   "dependencies": {

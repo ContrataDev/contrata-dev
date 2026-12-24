@@ -1,0 +1,5 @@
+@import url("./theme.css");
+
+/* Escala do Astra, com 16px de referência em Full HD. */
+html { font-size: max(100%, 0.833333vw) }
+.wrap, .perfil-container { width: min(88%, 92rem); margin-inline: auto }

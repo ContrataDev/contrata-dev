@@ -1,0 +1,96 @@
+.board { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:1rem }
+.lane {
+  background:var(--ink); border-radius:.7rem; padding:1rem;
+  min-height:17rem; border-top:3px solid #697487;
+}
+.doing { border-color:#b34a65 }
+.review { border-color:var(--sand) }
+.done { border-color:#7aa48e }
+.lane h2 { display:flex; justify-content:space-between; font-size:1.1rem; align-items:center }
+.lane > p { font-size:.92rem; margin-top:1.4rem }
+.ticket {
+  display:grid; width:100%; padding:1rem; margin-top:1rem; gap:.6rem;
+  border:1px solid var(--line); border-radius:.55rem; background:var(--panel);
+  text-align:left; overflow-wrap:anywhere;
+}
+.ticket strong { color:var(--cream) }
+.ticket b,.ticket span { font-size:.9rem }
+.ticket:hover { border-color:var(--sand) }
+.late,[role=alert] { color:#ffadba }
+.meter { display:flex; align-items:center; gap:1rem; margin:1.5rem 0 .5rem }
+.meter strong { font-size:1.4rem }
+progress { flex:1; min-width:4rem; height:.6rem; background:var(--line); border:none; border-radius:.5rem; overflow:hidden }
+progress::-webkit-progress-bar { background:var(--line) }
+progress::-webkit-progress-value { background:var(--sand) }
+progress::-moz-progress-bar { background:var(--sand) }
+dialog { width:min(92%,38rem); border:1px solid var(--line); background:var(--navy); color:var(--cream); border-radius:.8rem; padding:1.4rem; overflow-wrap:anywhere }
+dialog::backdrop { background:#060911ba }
+dialog .sheet { padding:1rem; margin-top:1rem }
+dialog details,dialog .description { margin-top:1rem }
+summary { cursor:pointer; color:var(--sand) }
+#chat { width:min(96%,52rem); padding:1rem }
+#chat iframe { width:100%; height:68dvh; border:none }
+.finder { display:grid; grid-template-columns:2fr repeat(3,1fr) auto auto; align-items:end; gap:1rem; padding:1.3rem }
+.finder .target { grid-column:1 / span 2 }
+.finder select, .direct-invite select { width:100%; min-width:0; text-overflow:ellipsis }
+.finder .remove { align-self:center }
+.direct-invite { margin-top:1.5rem }
+.direct-invite select { width:min(24rem,100%) }
+#invite .grid { grid-template-columns:repeat(auto-fill,minmax(min(100%,21rem),1fr)) }
+.invite-action { position:sticky; bottom:0; border:1px solid var(--line); box-shadow:0 -.25rem 1rem #0003 }
+.invite-action > div { overflow-wrap:anywhere }
+.talent .choose { width:auto; padding:0 }
+.talent .candidate { flex-wrap:nowrap }
+.letter { display:grid; place-items:center; border-radius:50%; background:var(--wine); width:3.5rem; height:3.5rem; flex:none }
+.profile-page { max-width:76rem; overflow-wrap:anywhere }
+.cover {
+  position:relative; height:clamp(9rem,15vw,14rem); border-radius:.85rem;
+  background:#562037 url('/images/linhas.svg') right -1rem center / 38% auto no-repeat;
+  background-blend-mode:soft-light;
+}
+.cover > img,.work-sample img { width:100%; height:100%; object-fit:cover; display:block; border-radius:inherit }
+.cover .image-edit { position:absolute; right:1rem; top:1rem; max-width:calc(100% - 2rem); z-index:2 }
+.image-edit { background:var(--ink); border:1px solid var(--line); border-radius:.5rem; padding:.5rem .85rem; font-size:.9rem }
+.image-edit form { margin-top:1rem; display:grid; gap:.75rem; width:min(19rem,100%); min-width:0 }
+.image-edit label { display:grid; width:100%; padding:0; border:none; min-width:0 }
+.image-edit input { min-width:0; color:var(--cream) }
+.identity { padding-inline:1rem; align-items:center; gap:1.5rem }
+.identity img,.identity span {
+  margin-top:-3rem; width:8.5rem; height:8.5rem; border:.35rem solid var(--navy);
+  position:relative; flex:none;
+}
+.identity > div { flex:1; padding-top:1rem }
+.score { display:flex; align-items:center; gap:.7rem; width:fit-content; margin-top:.85rem }
+.score span { color:var(--secondary); font-size:.92rem }
+.bio { display:grid; grid-template-columns:1.4fr 1fr; gap:1rem }
+.bio section { padding:1.5rem; border-radius:.65rem; background:var(--panel); min-width:0 }
+.bio .private { margin-top:1rem }
+.bio .tech span { display:inline-flex; align-items:center; gap:.4rem; padding:.55rem .75rem }
+.bio iconify-icon { font-size:1.2rem }
+.work-sample { background:var(--panel); border-radius:.7rem; overflow:hidden }
+.work-sample img,.placeholder { height:auto; aspect-ratio:2 / 1; border-radius:0 }
+.placeholder { display:grid; place-items:center; font:bold 2.6rem monospace; background:#372031; color:var(--sand) }
+.work-sample:nth-child(even) .placeholder { background:#1e3345 }
+.work-sample > div:not(.placeholder) { display:grid; gap:.6rem; padding:1.25rem }
+.portfolio-item { border:1px solid var(--line); border-radius:.6rem; padding:1rem; display:grid; gap:1rem; min-width:0; margin:0 0 .9rem }
+.suggestions button { padding:.4rem .7rem; border-radius:.35rem; background:var(--ink); font-size:.88rem }
+.suggestions button:hover { color:var(--sand) }
+@media(max-width: 1150px) {
+  .finder { grid-template-columns:repeat(3,minmax(0,1fr)) }
+  .board { grid-template-columns:repeat(2,minmax(0,1fr)) }
+}
+@media(max-width:760px) {
+  .bio,.board,.finder { grid-template-columns:minmax(0,1fr) }
+  .finder .target { grid-column:auto }
+  .lane { min-height:0; margin-top:.5rem }
+  .meter { flex-wrap:wrap; margin-bottom:1rem }
+  .meter small { width:100% }
+  .invite-action { padding:.75rem }
+  .invite-action p { display:none }
+  .identity { flex-direction:column; align-items:flex-start; gap:.4rem; padding:0 }
+  .identity img,.identity span { width:6.5rem; height:6.5rem }
+  .identity > div { padding-top:.3rem; width:100% }
+  .cover .image-edit { right:.6rem; top:.6rem; max-width:calc(100% - 1.2rem) }
+  .image-edit form { width:100% }
+  .direct-invite button { width:100% }
+}

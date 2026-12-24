@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Área de trabalho | Contrata-Dev</title>
+  <link rel="stylesheet" href="/stylesheets/HomeD.css">
+  <link rel="stylesheet" href="/stylesheets/HomeE.css">
+  <link rel="stylesheet" href="/stylesheets/projects.css">
+  <script defer src="/javascripts/board.js"></script>
+</head>
+<body>
+  <%- include("header", { home }) %>
+  <main class="wrap">
+    <% const done = tasks.filter(t => t.status === 'done').length;
+       const percent = tasks.length ? Math.round(done * 100 / tasks.length) : 0;
+       const live = project.status === 'in_progress';
+       const today = new Date().toLocaleDateString('sv-SE',{timeZone:'America/Sao_Paulo'});
+       const date = value => value.split('-').reverse().join('/');
+       const person = id => team.find(p => p.developerId === id)?.Developer.User.name || "Sem responsável";
+    %>
+    <a href="/solicitacao/<%= project.id %>" class="back">← Detalhes do projeto</a>
+    <div class="heading">
+      <div><h1><%= project.title %></h1>
+        <p><%= live ? 'Em andamento' : 'Concluído' %> · <%= team.length %> na equipe
+          <% if (project.deadline) { %> · Prazo <%= date(project.deadline.toISOString().slice(0,10)) %><% } %>
+        </p>
+      </div>
+      <div class="tools">
+        <% if (chat) { %><button data-open="chat" class="link">Conversar com a equipe</button><% } %>
+        <% if (owner && live) { %><button data-open="new" class="primary">＋ Nova tarefa</button><% } %>
+      </div>
+    </div>
+    <% if (blocked) { %><p role="alert">Conclua as tarefas pendentes antes de encerrar o projeto.</p><% } %>
+    <div class="meter">
+      <strong><%= percent %>%</strong>
+      <progress aria-label="Progresso aprovado" value="<%= percent %>" max="100"></progress>
+      <small><%= done %> de <%= tasks.length %> tarefas aprovadas</small>
+    </div>
+    <% if (owner && live && tasks.length && done === tasks.length) { %>
+      <form action="/client/solicitacoes/<%= project.id %>/concluir" method="post" onsubmit="return confirm('Encerrar o projeto e liberar as avaliações?')"><button class="primary">Concluir projeto</button></form>
+    <% } %>
+    <div class="board">
+      <% for (const [key,title,empty] of [
+        ['todo','A fazer',owner ? 'Crie tarefas e escolha os responsáveis.' : 'As tarefas criadas pelo contratante aparecerão aqui.'],
+        ['doing','Em andamento','Nenhuma tarefa iniciada.'],
+        ['review','Em revisão','As entregas aguardam aprovação nesta coluna.'],
+        ['done','Concluídas','Nenhuma entrega aprovada ainda.']
+      ]) { const cards = tasks.filter(t => t.status === key); %>
+        <section class="lane <%= key %>">
+          <h2><%= title %> <small><%= cards.length %></small></h2>
+          <% if (!cards.length) { %><p><%= empty %></p><% } %>
+          <% for (const task of cards) { %>
+            <button class="ticket" data-open="task-<%= task.id %>">
+              <strong><%= task.title %></strong>
+              <span><%= person(task.developerId) %></span>
+              <% if (task.due) { %><small class="<%= task.due < today && key !== 'done' ? 'late' : '' %>">Prazo · <%= date(task.due) %></small><% } %>
+              <% if (key === 'doing' && task.Submissions.length) { %><b>Ajustes solicitados</b><% } %>
+              <b><%= key === 'review' && owner ? 'Analisar entrega' : task.developerId === me?.developerId && key === 'doing' ? 'Enviar entrega' : 'Ver tarefa' %> →</b>
+            </button>
+          <% } %>
+        </section>
+      <% } %>
+    </div>
+    <% for (const task of [...tasks, ...(owner && live ? [null] : [])]) { %>
+      <dialog id="<%= task ? 'task-' + task.id : 'new' %>">
+        <div class="heading"><h2><%= task?.title || 'Nova tarefa' %></h2><button data-close aria-label="Fechar">✕</button></div>
+        <% if (task) { %>
+          <p><%= person(task.developerId) %> · <%= task.due ? date(task.due) : 'Sem prazo' %></p>
+          <p class="description"><%= task.description %></p>
+        <% } %>
+        <% if (owner && live && (!task || ['todo','doing'].includes(task.status))) { %>
+          <details <%= task ? '' : 'open' %>>
+            <summary><%= task ? 'Editar tarefa' : 'Detalhes e responsável' %></summary>
+            <form class="sheet" method="post">
+              <input type="hidden" name="taskId" value="<%= task?.id %>">
+              <label>Título<input required maxlength="120" name="title" value="<%= task?.title %>"></label>
+              <label>Descrição<textarea rows="3" name="description" maxlength="2000"><%= task?.description %></textarea></label>
+              <div class="pair">
+                <label>Responsável<select name="developerId" required>
+                  <% for (const p of team) { %><option value="<%= p.developerId %>" <%= task?.developerId === p.developerId ? 'selected' : '' %>><%= p.Developer.User.name %></option><% } %>
+                </select></label>
+                <label>Prazo<input type="date" name="due" value="<%= task?.due %>"></label>
+              </div>
+              <button name="action" value="save" class="primary">Salvar tarefa</button>
+              <% if (task?.status === 'todo') { %><button name="action" value="delete" formnovalidate onclick="return confirm('Excluir esta tarefa?')">Excluir tarefa</button><% } %>
+            </form>
+          </details>
+        <% } %>
+        <% for (const delivery of task?.Submissions || []) { %>
+          <div class="records">
+            <h3>Entrega · <%= delivery.createdAt.toLocaleDateString('pt-BR') %></h3>
+            <small><%= person(delivery.developerId) %></small>
+            <p class="description"><%= delivery.text %></p>
+            <% if (delivery.url) { %><a class="link" target="_blank" rel="noopener" href="<%= delivery.url %>">Abrir link ↗</a><% } %>
+            <% if (delivery.filename) { %><a class="link" href="<%= base %>/arquivo/<%= delivery.id %>">Baixar <%= delivery.filename %></a><% } %>
+            <% if (delivery.decision !== 'pending') { %><strong><%= delivery.decision === 'approved' ? 'Aprovada' : 'Ajustes solicitados' %></strong><p><%= delivery.feedback %></p><% } %>
+            <% if (owner && live && delivery.decision === 'pending') { %>
+              <form method="post" class="sheet">
+                <input type="hidden" name="taskId" value="<%= task.id %>">
+                <input type="hidden" name="submissionId" value="<%= delivery.id %>">
+                <label>Comentário<textarea required name="feedback" maxlength="1000" placeholder="Obrigatório para solicitar ajustes"></textarea></label>
+                <div class="actions"><button name="action" value="changes">Solicitar ajustes</button>
+                <button class="primary" name="action" value="approved" formnovalidate>Aprovar</button></div>
+              </form>
+            <% } %>
+          </div>
+        <% } %>
+        <% if (task && live && task.developerId === me?.developerId && ['todo','doing'].includes(task.status)) { %>
+          <form method="post" class="sheet" enctype="multipart/form-data">
+            <input type="hidden" name="taskId" value="<%= task.id %>">
+            <% if (task.status === 'todo') { %>
+              <button name="action" value="start" class="primary">Iniciar tarefa</button>
+            <% } else { %>
+              <label>Resumo da entrega<textarea name="text" maxlength="2000"></textarea></label>
+              <label>Link<input type="url" name="url" placeholder="https://"></label>
+              <label>Arquivo de até 5 MB<input type="file" name="file" accept=".zip,.png,.jpg,.jpeg,.webp,.pdf,.txt"></label>
+              <button name="action" value="submit" class="primary">Enviar para revisão</button>
+            <% } %>
+          </form>
+        <% } %>
+      </dialog>
+    <% } %>
+    <% if (chat) { %>
+      <dialog id="chat">
+        <div class="heading"><a class="link" href="<%= chat %>">Abrir conversa completa ↗</a><button data-close aria-label="Fechar">✕</button></div>
+        <iframe title="Chat do projeto" data-src="<%= chat %>?embed=1"></iframe>
+      </dialog>
+    <% } %>
+  </main>
+</body>
+</html>

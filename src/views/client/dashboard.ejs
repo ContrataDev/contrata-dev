@@ -1,101 +1,81 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="pt-BR">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Contrata-Dev</title>
-    <link rel="stylesheet" href="/stylesheets/HomeE.css" />
-    <script
-      src="https://code.iconify.design/iconify-icon/1.0.7/iconify-icon.min.js"
-      await
-    ></script>
-
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&display=swap"
-      rel="stylesheet"
-    />
-    <script src="/javascripts/HomeE.js" defer></script>
-  </head>
-
-  <body>
-    <!-- logo e div horizontal-->
-    <div class="horizontal">
-      <div class="logo"><img src="/images/logo.webp" alt="" /></div>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Projetos | Contrata-Dev</title>
+  <link rel="stylesheet" href="/stylesheets/HomeD.css">
+  <link rel="stylesheet" href="/stylesheets/HomeE.css">
+</head>
+<body>
+  <%- include("../header", { home: "/client/dashboard" }) %>
+  <main class="wrap">
+    <div class="heading">
+      <h1>Olá, <span><%= name.trim().split(/\s+/)[0] %></span></h1>
+      <% if (projects.length) { %><a class="primary" href="/client/create">＋ Novo projeto</a><% } %>
     </div>
-    <div class="container">
-      <!-- Sidebar -->
-      <aside class="sidebar">
-        <nav>
-          <ul>
-            <li>
-              <a href="dashboard">
-                <iconify-icon icon="tabler:home" width="24"></iconify-icon> Home
-              </a>
-            </li>
-            <li>
-              <a href="/client/perfil" style="color:inherit; text-decoration:none; display:flex; gap:8px; align-items:center;">
-                <iconify-icon icon="iconamoon:profile-bold" width="24"></iconify-icon>
-                <span>Perfil</span>
-              </a>
-            </li>
-          </ul>
-        </nav>
-      </aside>
-
-      <!-- Conteúdo Principal -->
-      <main class="main-content">
-        <div class="header">
-          <h1>Suas Solicitações</h1>
-          <a href="/client/create" class="btn-criar">
-            <iconify-icon icon="ic:round-plus" width="20"></iconify-icon>Criar
-            sua Solicitação
-          </a>
+    <%- include("overview", { recent: locals.recent || [] }) %>
+    <% const groups = [
+      ['open', 'Projetos abertos'], ['in_progress', 'Em andamento'],
+      ['completed', 'Concluídos'], ['draft', 'Rascunhos'], ['cancelled', 'Cancelados']
+    ]; %>
+    <% if (projects.length) { %>
+      <div class="filters" id="filters">
+      <select hidden id="status" aria-label="Filtrar por situação">
+        <option value="">Todos os projetos</option>
+        <option value="pending">Com candidaturas pendentes</option>
+        <% for (const [value,label] of groups) { %><option value="<%= value %>"><%= label %></option><% } %>
+      </select>
+      <label hidden class="search">
+        <input type="search" placeholder="Buscar projeto ou tecnologia" aria-label="Buscar projeto ou tecnologia">
+      </label>
+      </div>
+      <p role="status" hidden>Nenhum projeto encontrado. Tente outro termo.</p>
+      <script defer src="/javascripts/client-projects.js"></script>
+    <% } %>
+    <% for (const [status, title] of groups) {
+      const items = projects.filter(p => (p.status || 'open') === status);
+      if (!items.length && (projects.length || status !== 'open')) continue;
+    %>
+      <section data-status="<%= status %>">
+        <div class="heading"><h2><%= title %> <% if (items.length) { %><small>· <%= items.length %></small><% } %></h2></div>
+        <% if (!projects.length && status === 'open') { %>
+          <div class="empty explore first-project">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h7l2 3h9v12H3zM9 14h6m-3-3v6"/></svg>
+            <h3>Publique seu primeiro projeto</h3>
+            <p>Descreva o que precisa e receba candidaturas. Você poderá comparar os portfólios antes de escolher um desenvolvedor.</p>
+            <a class="primary" href="/client/create">＋ Novo projeto</a>
+          </div>
+        <% } %>
+        <div class="grid">
+          <% for (const p of items) { %>
+            <article class="project" data-pending="<%= p.pending || 0 %>">
+              <div class="meta">
+                <strong><%= p.budget != null ? Number(p.budget).toLocaleString('pt-BR', {style:'currency',currency:'BRL'}) : 'A combinar' %></strong>
+                <small><%= p.deadline ? 'Prazo · ' + new Date(p.deadline).toLocaleDateString('pt-BR', {timeZone:'UTC'}) : 'Sem prazo' %></small>
+              </div>
+              <h3><a href="/solicitacao/<%= p.id %>"><%= p.title %></a></h3>
+              <p><%= p.description %></p>
+              <div class="tech">
+                <% for (const t of (p.technologies || '').split(',').filter(Boolean)) { %><span><%= t %></span><% } %>
+              </div>
+              <div class="meta">
+                <% if (status === 'open') { %>
+                  <a href="/client/explorar?project=<%= p.id %>">Convidar</a>
+                  <a class="link" href="/client/applieds?projectId=<%= p.id %>"><%= p.pending || 0 %> <%= p.pending === 1 ? 'candidatura' : 'candidaturas' %></a>
+                <% } %>
+                <% if (['draft','open'].includes(status)) { %>
+                  <a href="/client/solicitacoes/<%= p.id %>/editar">Editar</a>
+                <% } %>
+                <% if (status === 'in_progress') { %><a class="link" href="/projeto/<%= p.id %>/quadro">Área de trabalho →</a><% } %>
+                <a href="/solicitacao/<%= p.id %>">Ver projeto →</a>
+              </div>
+            </article>
+          <% } %>
         </div>
-
-        <section class="section-status">
-          <div class="status">
-            <h2>Em Produção</h2>
-          </div>
-          <div class="cards-container">
-            <% if (client && client.Projects && client.Projects.length) { %>
-              <% client.Projects.forEach(function(p){ %>
-                <a href="/solicitacao/<%= p.id %>" style="text-decoration: none; color: inherit;">
-                  <div class="card">
-                    <div class="header-card" style="position:relative;">
-                      <p class="valor"><%= p.budget ? ('R$ ' + p.budget) : 'Sem orçamento' %></p>
-                      <% if (p.deadline) { %>
-                        <p class="prazo">Prazo: <%= new Date(p.deadline).toLocaleDateString() %></p>
-                      <% } %>
-                    </div>
-                    <p class="titulo"><%= p.title %></p>
-                    <p><%= p.description ? p.description : '' %></p>
-                    <div class="tech-icons">
-                      <% if (typeof techIconMap !== 'undefined' && p.technologies) { %>
-                        <% p.technologies.split(',').filter(Boolean).forEach(function(t){ %>
-                          <% var iconName = techIconMap[t] || null; %>
-                          <% if (iconName) { %>
-                            <iconify-icon icon="<%= iconName %>" width="24" title="<%= t %>"></iconify-icon>
-                          <% } else { %>
-                            <span class="tech-chip"><%= t %></span>
-                          <% } %>
-                        <% }) %>
-                      <% } else if (p.technologies) { %>
-                        <% p.technologies.split(',').filter(Boolean).forEach(function(t){ %>
-                          <span class="tech-chip"><%= t %></span>
-                        <% }) %>
-                      <% } %>
-                    </div>
-                  </div>
-                </a>
-              <% }) %>
-            <% } else { %>
-              <p class="muted">Nenhuma solicitação criada ainda. Clique em "Criar sua Solicitação" para começar.</p>
-            <% } %>
-          </div>
-        </section>
-      </main>
-    </div>
-  </body>
+      </section>
+    <% } %>
+  </main>
+  <%- include("../footer", { profile: "/client/perfil" }) %>
+</body>
 </html>

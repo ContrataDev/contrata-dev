@@ -1,0 +1,43 @@
+<% const open = projects.filter(p=>p.status === 'open');
+   const pending = open.reduce((sum,p)=>sum+(p.pending || 0),0);
+   const today = new Date().toLocaleDateString('sv-SE',{timeZone:'America/Sao_Paulo'});
+   const days = p => (Date.parse(new Date(p.deadline).toISOString().slice(0,10)) - Date.parse(today))/86400000;
+   const due = projects.filter(p=>p.status==='in_progress' && p.deadline && days(p)<=7).sort((a,b)=>days(a)-days(b));
+%>
+<nav class="tools" aria-label="Gestão">
+  <a href="/client/explorar">Explorar desenvolvedores</a>
+  <a href="/client/favoritos">☆ Favoritos</a>
+  <a href="/client/financeiro">Financeiro</a>
+</nav>
+<div class="summary">
+  <% for (const [index,[label,count]] of [['Abertos',open.length],['Candidaturas pendentes',pending],['Em andamento',projects.filter(p=>p.status==='in_progress').length],['Concluídos',projects.filter(p=>p.status==='completed').length]].entries()) { %>
+    <div>
+      <% if (projects.length) { %><button data-filter="<%= ['open','pending','in_progress','completed'][index] %>"><% } %>
+      <small><%= label %></small><strong><%= count %></strong>
+      <% if (projects.length) { %></button><% } %>
+    </div>
+  <% } %>
+</div>
+<% if (recent.length || due.length) { %>
+  <div class="overview">
+    <% if (recent.length) { %>
+      <section>
+        <h2>Candidaturas recentes</h2>
+        <% for (const r of recent) { %>
+          <a class="row" href="/client/applieds?projectId=<%= r.JobPosting.projectId %>">
+            <div><strong><%= r.Developer.User.name %></strong><p><%= r.JobPosting.Project.title %></p></div>
+            <b>Ver →</b>
+          </a>
+        <% } %>
+      </section>
+    <% } %>
+    <% if (due.length) { %>
+      <section>
+        <h2>Prazos próximos</h2>
+        <% for (const p of due) { %>
+          <a class="row" href="/solicitacao/<%= p.id %>"><span><%= p.title %></span><b><%= days(p)<0?'Atrasado':days(p)===0?'Hoje':'Em '+days(p)+' dia(s)' %> →</b></a>
+        <% } %>
+      </section>
+    <% } %>
+  </div>
+<% } %>

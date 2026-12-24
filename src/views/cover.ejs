@@ -1,0 +1,4 @@
+<div class="cover">
+  <% if (cover) { %><img src="/imagem/capa/<%= cover.id %>" alt=""><% } %>
+  <% if (owner) { %><%- include('image-form', { item: null, image:cover }) %><% } %>
+</div>

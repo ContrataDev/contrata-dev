@@ -1,182 +1,44 @@
-<!DOCTYPE html>
-<html lang="pt-br">
-
+<!doctype html>
+<html lang="pt-BR">
 <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Contrata-Dev: Criar Solicitação</title>
-
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="/stylesheets/request.css">
-    <script src="https://code.iconify.design/iconify-icon/1.0.7/iconify-icon.min.js"></script>
-
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Projeto | Contrata-Dev</title>
+  <link rel="stylesheet" href="/stylesheets/HomeD.css">
+  <link rel="stylesheet" href="/stylesheets/HomeE.css">
 </head>
-
 <body>
-
-    <% 
-        var form = typeof form !== "undefined" ? form : {};
-        var error = typeof error !== "undefined" ? error : null;
-        var tecnologiasDisponiveis = typeof tecnologiasDisponiveis !== "undefined" 
-                                     ? tecnologiasDisponiveis 
-                                     : ['JavaScript','Node.js','React','TypeScript','Python','PostgreSQL'];
-        var action = typeof action !== "undefined" ? action : "/client/solicitacoes";
-        var backUrl = typeof backUrl !== "undefined" ? backUrl : "/client/dashboard";
-    %>
-
-    <header class="topbar">
-        <img src="/images/logo.webp" alt="Logo" class="logo">
-    </header>
-
-    <a class="back" href="<%= backUrl %>">← Voltar</a>
-
-    <main class="container">
-
-        <form id="pedidoForm" action="<%= action || '/client/solicitacoes' %>" method="post">
-
-            <div class="field">
-                <label for="titulo">Titulo Da Solicitação</label>
-                <input id="titulo"
-                       name="titulo"
-                       type="text"
-                       required
-                       maxlength="75"
-                       value="<%= form.titulo || '' %>">
-            </div>
-            <div class="field">
-                <label for="orcamento">Orçamento</label>
-                <input id="orcamento"
-                       name="budget"
-                       type="number"
-                       step="0.01"
-                       min="0"
-                       value="<%= form.budget || '' %>">
-            </div>
-
-            <div class="field">
-                <label for="descricao">Descrição</label>
-                <textarea id="descricao"
-                          name="descricao"
-                          rows="4"
-                          maxlength="200"
-                          required
-                          placeholder="máximo de caracteres(200)"><%= form.descricao || '' %></textarea>
-                <div class="hint"><span id="count">0</span>/200</div>
-            </div>
-
-            <div class="field">
-                <label for="deadline">Prazo de Entrega</label>
-                <input id="deadline"
-                       name="deadline"
-                       type="date"
-                       value="<%= form.deadline || '' %>">
-            </div>
-
-            <div class="field">
-                <label for="tech-select">Tecnologias que serão usadas</label>
-
-                <div class="select-wrapper">
-                    <select id="tech-select">
-                        <option value="" disabled selected>escolha pelo menos uma</option>
-
-                        <% tecnologiasDisponiveis.forEach(function(tec){ %>
-                            <option value="<%= tec %>"><%= tec %></option>
-                        <% }) %>
-                    </select>
-                    <span class="chevron">▾</span>
-                </div>
-
-                <input type="hidden"
-                       name="tecnologias"
-                       id="tecnologiasHidden"
-                       value="<%= (form.tecnologias ? form.tecnologias.join(',') : '') %>">
-            </div>
-
-            <div class="field">
-                <label>Tecnologias já selecionadas</label>
-                <div id="chips" class="chips">
-                    <% if (form.tecnologias) { form.tecnologias.forEach(function(t){ %>
-                        <span class="chip" data-val="<%= t %>">
-                            <%= t %>
-                            <button type="button" class="remove" aria-label="remover">×</button>
-                        </span>
-                    <% }) } %>
-                </div>
-            </div>
-
-            <% if (error) { %>
-                <p class="error"><%= error %></p>
-            <% } %>
-
-            <div class="actions">
-                <button type="submit" class="primary">
-                    Publicar
-                    <iconify-icon
-                icon="pixelarticons:arrow-right"
-                class="arrow"
-                width="14"
-              ></iconify-icon>
-                </button>
-            </div>
-        </form>
-    </main>
-
-    <script>
-        (function () {
-            const textarea = document.getElementById('descricao');
-            const count = document.getElementById('count');
-            const select = document.getElementById('tech-select');
-            const chips = document.getElementById('chips');
-            const hidden = document.getElementById('tecnologiasHidden');
-
-            // contador
-            if (textarea && count) {
-                const update = () => count.textContent = textarea.value.length;
-                textarea.addEventListener('input', update);
-                update();
-            }
-
-            // estado local
-            const current = new Set((hidden.value ? hidden.value.split(',') : []).filter(Boolean));
-
-            const render = () => {
-                chips.innerHTML = '';
-                current.forEach(v => {
-                    const el = document.createElement('span');
-                    el.className = 'chip';
-                    el.dataset.val = v;
-                    el.innerHTML = v + '<button type="button" class="remove" aria-label="remover">×</button>';
-                    chips.appendChild(el);
-                });
-                hidden.value = Array.from(current).join(',');
-            };
-
-            select.addEventListener('change', (e) => {
-                const val = e.target.value;
-                if (val) current.add(val);
-                render();
-                select.selectedIndex = 0;
-            });
-
-            chips.addEventListener('click', (e) => {
-                const btn = e.target.closest('.remove');
-                if (btn) {
-                    current.delete(btn.parentElement.dataset.val);
-                    render();
-                }
-            });
-
-            document.getElementById('pedidoForm').addEventListener('submit', (e) => {
-                if (current.size === 0) {
-                    e.preventDefault();
-                    alert('Escolha pelo menos uma tecnologia.');
-                }
-            });
-
-            render();
-        })();
-    </script>
-
+  <%- include("../header", { home: "/client/dashboard" }) %>
+  <main class="wrap narrow">
+    <a class="back" href="/client/dashboard">← Meus projetos</a>
+    <% const draft = !project || project.status === 'draft'; %>
+    <h1><%= project ? 'Editar projeto' : 'Novo projeto' %></h1>
+    <form class="sheet" action="/client/solicitacoes<%= project ? '/' + project.id + '/editar' : '' %>" method="post" enctype="multipart/form-data">
+      <label>Título do projeto
+        <input name="titulo" required maxlength="75" pattern=".*\S.*" value="<%= project?.title %>" placeholder="Ex. Loja virtual de roupas">
+      </label>
+      <label>Descrição
+        <textarea name="descricao" required rows="5" maxlength="3000" placeholder="Descreva as funcionalidades e o resultado esperado."><%= project?.description %></textarea>
+      </label>
+      <div class="pair">
+        <label>Orçamento em reais (opcional)<input type="number" name="budget" min="0" step="0.01" placeholder="A combinar" value="<%= project?.budget %>"></label>
+        <label>Prazo (opcional)<input type="date" name="deadline" value="<%= project?.deadline?.toISOString().slice(0,10) %>"></label>
+      </div>
+      <label>Tecnologias (opcional)
+        <input name="tecnologias" maxlength="500" value="<%= project?.technologies %>" placeholder="React, Node.js, MySQL">
+        <small>Separe os nomes com vírgulas.</small>
+      </label>
+      <label>Anexar referência
+        <input type="file" name="attachment" accept=".pdf,.png,.jpg,.jpeg,.webp,.txt">
+        <small>Um arquivo por vez, até 5 MB. Desenvolvedores podem baixar as referências enquanto o projeto estiver aberto.</small>
+      </label>
+      <% for (const file of files) { %><label class="remove"><input type="checkbox" name="remove" value="<%= file.id %>"> Remover <%= file.filename %></label><% } %>
+      <div class="actions">
+        <a href="/client/dashboard">Cancelar</a>
+        <% if (draft) { %><button name="action" value="draft" formnovalidate>Salvar rascunho</button><% } %>
+        <button class="primary" name="action" value="publish"><%= draft ? 'Publicar projeto' : 'Salvar alterações' %></button>
+      </div>
+    </form>
+  </main>
 </body>
 </html>

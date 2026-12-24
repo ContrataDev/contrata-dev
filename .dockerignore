@@ -4,6 +4,7 @@ __tests__
 node_modules
 .vscode
 .env
+.env.*
 scripts
 Dockerfile
 .dockerignore

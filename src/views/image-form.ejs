@@ -1,0 +1,11 @@
+<details class="image-edit">
+  <summary><%= item ? 'Imagem do projeto' : 'Personalizar capa' %></summary>
+  <form action="/perfil/imagem" method="post" enctype="multipart/form-data">
+    <% if (item) { %><input type="hidden" name="item" value="<%= item.id %>"><% } %>
+    <label>JPG, PNG ou WebP · até 3 MB<input required type="file" name="image" accept="image/png,image/jpeg,image/webp"></label>
+    <div class="tools">
+      <button class="primary">Salvar imagem</button>
+      <% if (image) { %><button name="remove" value="1" formnovalidate>Remover</button><% } %>
+    </div>
+  </form>
+</details>

@@ -6,6 +6,7 @@ import fs from 'fs';
 
 const Client = models.Client;
 const User = models.User;
+const Project = models.Project;
 
 export async function createClient(req, res, next) {
   try {
@@ -62,9 +63,10 @@ export async function createClient(req, res, next) {
 export async function getAllClients(req, res, next) {
   try {
     const clients = await Client.findAll({
+      attributes: ["id", "companyName"],
       include: [
-        { model: User, attributes: ["name", "email", "role"] },
-        { model: Project, attributes: ["title", "status", "budget"] },
+        { model: User, attributes: ["name", "role"] },
+        { model: Project, attributes: ["title", "status", "budget"], required: false, where: { status: ["open","in_progress","completed"] } },
       ],
     });
     res.json(clients);
@@ -77,9 +79,10 @@ export async function getClientById(req, res, next) {
   try {
     const { id } = req.params;
     const client = await Client.findByPk(id, {
+      attributes: ["id", "companyName"],
       include: [
-        { model: User, attributes: ["name", "email", "role"] },
-        { model: Project, attributes: ["title", "status", "budget"] },
+        { model: User, attributes: ["name", "role"] },
+        { model: Project, attributes: ["title", "status", "budget"], required: false, where: { status: ["open","in_progress","completed"] } },
       ],
     });
 

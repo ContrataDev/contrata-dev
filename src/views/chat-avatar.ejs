@@ -1,0 +1,6 @@
+<span class="portrait" aria-hidden="true">
+  <% if (item.team) { %>
+    <svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"/><path d="M2 20v-2q0-5 7-5t7 5v2M16 5q6 3 0 6m2 3q4 1 4 6"/></svg>
+  <% } else if (item.avatar) { %><img src="<%= item.avatar %>" alt="">
+  <% } else { %><%= item.name.trim().slice(0,1).toUpperCase() %><% } %>
+</span>

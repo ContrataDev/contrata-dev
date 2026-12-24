@@ -1,0 +1,4 @@
+<a class="score" href="#avaliacoes">
+  <b>★ <%= reviews.length ? (reviews.reduce((sum,r)=>sum+r.stars,0)/reviews.length).toFixed(1).replace('.',',') : 'Sem nota' %></b>
+  <span><%= reviews.length %> <%= reviews.length===1 ? 'avaliação' : 'avaliações' %></span>
+</a>

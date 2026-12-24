@@ -24,7 +24,10 @@ import PortfolioItem from "./profile/PortfolioItem.js";
 import Availability from "./profile/Availability.js";
 import RateCard from "./profile/RateCard.js";
 
+import * as activity from "./marketplace/Activity.js";
+
 const models = {
+  ...activity,
   User,
   Client,
   Developer,

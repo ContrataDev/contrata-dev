@@ -75,7 +75,7 @@ export async function getAllDevelopers(req, res, next) {
     const where = {};
 
     if (stack) {
-      where.stack = { [Op.iLike]: `%${stack}%` };
+      where.stack = { [Op.like]: `%${stack}%` };
     }
 
     if (seniority) {
@@ -83,7 +83,7 @@ export async function getAllDevelopers(req, res, next) {
     }
 
     if (availability) {
-      where.availability = { [Op.iLike]: `%${availability}%` };
+      where.availability = { [Op.like]: `%${availability}%` };
     }
 
     if (minRate || maxRate) {
@@ -96,14 +96,14 @@ export async function getAllDevelopers(req, res, next) {
     if (name) {
       include.push({
         model: User,
-        attributes: ["name", "email"],
-        where: { name: { [Op.iLike]: `%${name}%` } },
+        attributes: ["name"],
+        where: { name: { [Op.like]: `%${name}%` } },
       });
     } else {
-      include.push({ model: User, attributes: ["name", "email"] });
+      include.push({ model: User, attributes: ["name"] });
     }
 
-    const developers = await Developer.findAll({ where, include });
+    const developers = await Developer.findAll({ where, include, attributes: { exclude: ["phone"] } });
 
     res.json(developers);
   } catch (err) {
@@ -115,8 +115,9 @@ export async function getDeveloperById(req, res, next) {
   try {
     const { id } = req.params;
     const developer = await Developer.findByPk(id, {
+      attributes: { exclude: ["phone"] },
       include: [
-        { model: User, attributes: ["name", "email", "role"] },
+        { model: User, attributes: ["name", "role"] },
         { model: models.TechnologyStack },
         { model: models.PortfolioItem },
       ],

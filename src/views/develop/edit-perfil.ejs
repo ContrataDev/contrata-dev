@@ -1,107 +1,55 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="pt-BR">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <link rel="stylesheet" href="/stylesheets/Perfil-edit.css" />
-    <script src="https://code.iconify.design/iconify-icon/1.0.7/iconify-icon.min.js" await></script>
-    <title>Editar perfil - Contrata-Dev</title>
-  </head>
-  <body>
-    <div class="perfil-container">
-     <!-- Botão voltar -->
-      <div class="voltar">
-        <a class="voltar" href="/develop/perfil">
-        <iconify-icon icon="iconamoon:arrow-left-2" width="20"></iconify-icon>
-        Voltar
-        </a>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Editar perfil | Contrata-Dev</title>
+  <link rel="stylesheet" href="/stylesheets/HomeD.css">
+  <link rel="stylesheet" href="/stylesheets/HomeE.css">
+  <link rel="stylesheet" href="/stylesheets/projects.css">
+  <script defer src="/javascripts/developer-edit.js"></script>
+</head>
+<body>
+  <%- include("../header", { home: "/develop/dashboard" }) %>
+  <main class="wrap narrow">
+    <a class="back" href="/develop/perfil">← Perfil</a>
+    <h1>Editar perfil</h1>
+    <form method="post" enctype="multipart/form-data" class="sheet">
+      <div class="candidate">
+        <% if (developer.avatar) { %><img src="<%= developer.avatar %>" alt="Foto atual"><% } %>
+        <label>Foto do perfil<input name="avatar" type="file" accept="image/jpeg,image/png,image/webp"><small>JPG, PNG ou WebP · até 3 MB</small></label>
       </div>
-
-      <div class="conteudo">
-        <div class="col-esquerda">
-          <div class="avatar big-avatar" id="avatarPreview">
-            <% if (developer && developer.avatar) { %>
-              <img src="<%= developer.avatar %>" alt="" style="width:100%; height:100%; border-radius:50%; object-fit:cover;" />
-            <% } else { %>
-              <!-- default placeholder -->
-              <div style="width:100%; height:100%; border-radius:50%; background:#d9d9d9;"></div>
-            <% } %>
-          </div>
-
-          <!-- Avatar upload control -->
-          <div style="margin-top:12px; display:flex; gap:8px; align-items:center;">
-            <label for="avatarFile" class="add-link" style="cursor:pointer; padding:6px 10px;">alterar avatar</label>
-            <input id="avatarFile" name="avatar" type="file" accept="image/*" style="display:none;" />
-          </div>
-          <h1 class="profile-name"><%= developer && developer.User ? developer.User.name : 'Nome do Usuário' %></h1>
-
-          <div class="tecnologias large">
-            <p>Tecnologias</p>
-            <div id="techList" class="tech-icons">
-              <!-- client-side will render existing technology chips with remove buttons -->
-            </div>
-            <div style="margin-top:8px; position:relative;">
-              <button id="addTech" type="button" class="button outline small">adicionar tecnologia +</button>
-              <div id="techPicker" class="tech-picker hidden" aria-hidden="true">
-                <% if (typeof techIconMap !== 'undefined') { %>
-                  <% Object.keys(techIconMap).forEach(function(name){ %>
-                    <button type="button" class="tech-picker-item" data-tech="<%= name %>">
-                      <iconify-icon icon="<%= techIconMap[name] %>" width="18"></iconify-icon>
-                      <span class="tech-name"><%= name %></span>
-                    </button>
-                  <% }) %>
-                <% } %>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <div class="col-direita right-top">
-          <div class="info-box top-box">
-            <div class="row-fields">
-              <div class="field">
-                <label>Email</label>
-                <input name="email" readonly value="<%= developer && developer.User ? developer.User.email : '' %>" />
-              </div>
-              <div class="field">
-                <label>Telefone</label>
-                <input name="phone" value="<%= developer ? developer.phone || '' : '' %>" />
-              </div>
-              <div class="field">
-                <label>País</label>
-                <input name="country" value="<%= developer ? developer.country || '' : '' %>" />
-              </div>
-            </div>
-          </div>
-
-          <div style="display:flex; justify-content:space-between; align-items:center;">
-            <div style="flex:1"></div>
-            <button id="addProjectBtn" type="button" class="button outline small">adicionar projeto +</button>
-          </div>
-
-          <div id="projectsContainer">
-            <!-- client-side will render existing projects with remove buttons -->
-          </div>
-
-          <div class="actions">
-            <button id="cancelBtn" type="button" class="button outline">cancelar</button>
-            <button id="saveBtn" type="button" class="button primary">salvar</button>
-          </div>
-        </div>
-        </div>
+      <div class="pair">
+        <label>Nome<input required name="name" maxlength="120" value="<%= developer.User.name %>"></label>
+        <label>País<input name="country" maxlength="100" value="<%= developer.country %>"></label>
+        <label>Experiência<select name="seniority"><option value="">Não informar</option>
+          <% for (const [v,t] of Object.entries({ junior:'Júnior',pleno:'Pleno',senior:'Sênior' })) { %>
+            <option value="<%= v %>" <%= developer.seniority===v?'selected':'' %>><%= t %></option>
+          <% } %>
+        </select></label>
+        <label>Disponibilidade<select name="availability"><option value="">Não informar</option>
+          <% for (const v of new Set(['Disponível','Parcial','Indisponível',developer.availability].filter(Boolean))) { %>
+            <option <%= developer.availability===v?'selected':'' %>><%= v %></option>
+          <% } %>
+        </select></label>
       </div>
-    </div>
-
-    <script>
-      // expose the developer id and data to the client-side script
-      // use unescaped JSON output so the client receives valid JS objects
-      window.__DEVELOPER_ID = <%- JSON.stringify(developer ? developer.id : null) %>;
-      window.__DEVELOPER_DATA = <%- JSON.stringify(developer ? developer : null) %>;
-    </script>
-    <script>
-      // expose techIconMap to client-side script
-      window.__TECH_ICON_MAP = <%- JSON.stringify(techIconMap || {}) %>;
-    </script>
-    <script src="/javascripts/developer-edit.js"></script>
-  </body>
+      <label>Sobre<textarea name="bio" rows="4" maxlength="1200" placeholder="O que você faz e que tipos de projeto busca?"><%= developer.User.bio %></textarea></label>
+      <label>Tecnologias<input name="technologies" value="<%= developer.TechnologyStacks.map(t=>t.name).join(', ') %>"><small>Separe com vírgulas ou use os atalhos abaixo.</small></label>
+      <div class="tech suggestions">
+        <% for (const t of Object.keys(techIconMap)) { %><button type="button" data-tech="<%= t %>">+ <%= t %></button><% } %>
+      </div>
+      <div class="pair">
+        <label>E-mail privado<input value="<%= developer.User.email %>" readonly></label>
+        <label>Telefone privado<input type="tel" name="phone" maxlength="30" value="<%= developer.phone %>"></label>
+      </div>
+      <div class="heading" id="portfolio"><h2>Portfólio</h2><button type="button" id="add" class="link">＋ Adicionar projeto</button></div>
+      <p>Depois de salvar, você pode adicionar uma imagem a cada projeto no perfil.</p>
+      <div id="items">
+        <% for (const item of developer.PortfolioItems) { %><%- include('item',{item}) %><% } %>
+      </div>
+      <template><%- include('item',{item:{}}) %></template>
+      <div class="actions"><a href="/develop/perfil">Cancelar</a><button class="primary">Salvar alterações</button></div>
+    </form>
+  </main>
+</body>
 </html>

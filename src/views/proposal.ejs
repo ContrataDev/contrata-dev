@@ -1,0 +1,10 @@
+<div class="offer-summary">
+  <strong><%= proposal.price ? Number(proposal.price).toLocaleString('pt-BR',{style:'currency',currency:'BRL'}) : 'Valor a combinar' %></strong>
+  <span> · <%= proposal.estimatedTime ? proposal.estimatedTime + (proposal.estimatedTime === '1' ? ' dia' : ' dias') : 'Prazo a combinar' %></span>
+  <% if (proposal.coverLetter) { %><p class="description"><%= proposal.coverLetter %></p><% } %>
+  <% for (const sample of proposal.ProposalSamples || []) { %>
+    <% if (/^https?:\/\//i.test(sample.url)) { %>
+      <a class="link" target="_blank" rel="noopener" href="<%= sample.url %>"><%= sample.title || sample.url %> ↗</a>
+    <% } else { %><p><%= sample.title %></p><% } %>
+  <% } %>
+</div>

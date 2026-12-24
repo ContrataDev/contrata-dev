@@ -21,7 +21,7 @@ export async function createUser(req, res, next) {
     const existing = await User.findOne({ where: { email } });
     if (existing) {
       req.flash("error", "Email já cadastrado");
-      res.redirect("/auth?sign-in");
+      return res.redirect("/auth?type=login");
     }
 
     const saltRounds = 10;
@@ -31,12 +31,8 @@ export async function createUser(req, res, next) {
       name,
       email,
       passwordHash,
-      role,
-      profilePicture,
-      bio,
-      location,
-      language,
-      preferences,
+      role: role === "developer" ? "developer" : "client",
+      profilePicture, bio, location, language, preferences,
     });
 
     res.status(201).redirect("/auth?type=login");
@@ -47,7 +43,7 @@ export async function createUser(req, res, next) {
 
 export async function getAllUsers(req, res, next) {
   try {
-    const users = await User.findAll();
+    const users = await User.findAll({ where: { id: req.user.id }, attributes: { exclude: ["passwordHash"] } });
     res.json(users);
   } catch (err) {
     next(createError(500, err.message));
@@ -61,7 +57,8 @@ export async function getUserById(req, res, next) {
 
     if (!user) return next(createError(404, "Usuário não encontrado"));
 
-    res.json(user);
+    const { passwordHash, ...profile } = user.toJSON();
+    res.json(profile);
   } catch (err) {
     next(createError(500, err.message));
   }
@@ -75,8 +72,9 @@ export async function updateUser(req, res, next) {
     const user = await User.findByPk(id);
     if (!user) return next(createError(404, "Usuário não encontrado"));
 
-    await user.update(updates);
-    res.json(user);
+    await user.update(updates, { fields: ["name", "profilePicture", "bio", "location", "language"] });
+    const { passwordHash, ...profile } = user.toJSON();
+    res.json(profile);
   } catch (err) {
     next(createError(400, err.message));
   }

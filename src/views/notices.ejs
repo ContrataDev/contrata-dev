@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Notificações | Contrata-Dev</title>
+  <link rel="stylesheet" href="/stylesheets/HomeD.css">
+  <link rel="stylesheet" href="/stylesheets/HomeE.css">
+</head>
+<body>
+  <%- include("header", { home }) %>
+  <main class="wrap narrow">
+    <a class="back" href="<%= home %>">← Painel</a>
+    <div class="heading">
+      <h1>Notificações</h1>
+      <% if (notices.some(n => !n.seen)) { %>
+        <form action="/central/lidas" method="post"><button class="link">Marcar todas como lidas</button></form>
+      <% } %>
+    </div>
+    <div class="records">
+      <% for (const n of notices) { %>
+        <a class="row" href="<%= n.href %>">
+          <span><% if (!n.seen) { %><b>Nova · </b><% } %><%= n.text %></span>
+          <small><%= n.createdAt.toLocaleDateString('pt-BR') %> →</small>
+        </a>
+      <% } %>
+      <% if (!notices.length) { %><p>Você ainda não recebeu notificações.</p><% } %>
+    </div>
+  </main>
+</body>
+</html>

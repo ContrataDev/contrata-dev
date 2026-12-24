@@ -5,10 +5,15 @@ import clientRouter from "./clientRouter.js";
 import models from "../../models/index.js";
 
 import { isClient, isDeveloper } from "../../middlewares/authenticator.js";
-import techIconMap from '../../utils/techIconMap.js';
-import { Op } from 'sequelize';
+
+
+import profiles, { developerProfile } from "./profiles.js";
+import boardRouter from "./boardRouter.js";
+import activityRouter from "./activityRouter.js";
 
 const router = Router();
+router.use(profiles, activityRouter);
+router.use("/projeto/:id/quadro", (req,res,next) => req.user ? next() : res.redirect("/auth"), boardRouter);
 
 router.get("/", (req, res) => {
   res.render("public/index");
@@ -17,7 +22,7 @@ router.get("/", (req, res) => {
 router.get("/solicitacao/:id", async (req, res, next) => {
   try {
     const project = await models.Project.findByPk(req.params.id, {
-      include: [{ model: models.Client }],
+      include: [{ model: models.Client, attributes: ["id", "userId", "companyName"] }],
     });
 
     if (!project) {
@@ -27,6 +32,7 @@ router.get("/solicitacao/:id", async (req, res, next) => {
     const projectObj = project.toJSON();
     const canDelete = !!(req.user && projectObj.Client && projectObj.Client.userId && req.user.id === projectObj.Client.userId);
 
+    if (project.status === "draft" && !canDelete) return res.sendStatus(404);
     // find accepted proposals' developers for this project
     const jobPostings = await models.JobPosting.findAll({ where: { projectId: project.id }, include: [ { model: models.Proposal, where: { status: 'accepted' }, required: false, include: [{ model: models.Developer, include: [{ model: models.User, attributes: ['name'] }, { model: models.TechnologyStack }] }] } ] });
 
@@ -47,42 +53,34 @@ router.get("/solicitacao/:id", async (req, res, next) => {
             if (raw && Buffer.isBuffer(raw)) avatar = `data:${mime};base64,${raw.toString('base64')}`;
             else if (typeof raw === 'string' && (raw.startsWith('data:') || raw.startsWith('/') || raw.startsWith('http'))) avatar = raw;
           } catch(e) {}
-          acceptedDevs.push({ id: dev.id, name, techs, avatar });
+          acceptedDevs.push({ userId: dev.userId, proposalId: p.id, id: dev.id, name, techs, avatar });
         }
       }
     }
 
-    res.render("public/viewSoli", { project: projectObj, canDelete, techIconMap, acceptedDevs });
+    const dashboard = req.user?.role === "developer" ? "/develop/dashboard"
+      : req.user?.role === "client" ? "/client/dashboard" : null;
+    const application = req.user?.get?.("developerId") ? await models.Proposal.findOne({
+      where: { developerId: req.user.get("developerId") },
+      include: [models.ProposalSample, { model: models.JobPosting, where: { projectId: project.id } }],
+    }) : null;
+    const files = await models.Attachment.findAll({ where: { projectId: project.id }, attributes: ["filename", "id"] });
+    const member = application?.status === "accepted";
+    const targets = canDelete ? acceptedDevs : member
+      ? [{ proposalId: application.id, userId: project.Client.userId, name: "contratante" }] : [];
+    const reviews = targets.length && project.status === "completed"
+      ? await models.Review.findAll({ where: { projectId: project.id, authorId: req.user.id } }) : [];
+    const portfolio = !application && project.status === "open" && req.user?.get?.("developerId")
+      ? await models.PortfolioItem.findAll({ where: { developerId: req.user.get("developerId") } }) : [];
+    res.render("public/viewSoli", { portfolio,
+      files, member, targets, reviews, project: projectObj, canDelete, dashboard, application, acceptedDevs,
+    });
   } catch (err) {
     next(err);
   }
 });
 
-// public developer profile view
-router.get('/developer/:id', async (req, res, next) => {
-  try {
-    const id = req.params.id;
-    const developer = await models.Developer.findByPk(id, { include: [ { model: models.User, attributes: ['name','email'] }, { model: models.TechnologyStack }, { model: models.PortfolioItem }, { model: models.Certification } ] });
-    if (!developer) return res.status(404).render('public/error', { message: 'Desenvolvedor não encontrado', error: {} });
-    const devObj = developer.toJSON();
-    if (developer && developer.get) {
-      const raw = developer.get('avatar');
-      const mime = developer.get('avatarMime') || 'image/png';
-      try {
-        if (raw && Buffer.isBuffer(raw)) devObj.avatar = `data:${mime};base64,${raw.toString('base64')}`;
-        else if (typeof raw === 'string' && (raw.startsWith('data:') || raw.startsWith('/') || raw.startsWith('http'))) devObj.avatar = raw;
-      } catch(e) {}
-    }
-
-    const isOwner = !!(req.user && req.user.id && developer.userId && req.user.id === developer.userId);
-    const ts = Date.now();
-    res.render('develop/perfil', { developer: devObj, ts, techIconMap, isOwner });
-  } catch (err) {
-    next(err);
-  }
-});
-
-// root route already defined above
+router.get("/developer/:id", developerProfile);
 
 router.use("/auth", authRouter);
 router.use("/develop", isDeveloper, developRouter);

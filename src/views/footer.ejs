@@ -1,0 +1,11 @@
+  <footer>
+    <div class="wrap">
+      <a class="profile" href="<%= profile %>">
+        <% if (avatar) { %><img src="<%= avatar %>" alt=""><% } else { %>
+          <span><%= name.trim().slice(0,1).toUpperCase() %></span>
+        <% } %>
+        <strong><%= name %></strong>
+        <b>Meu perfil →</b>
+      </a>
+    </div>
+  </footer>

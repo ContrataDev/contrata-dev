@@ -1,100 +1,54 @@
-<!DOCTYPE html>
-<html lang="pt-br">
-
+<!doctype html>
+<html lang="pt-BR">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Contrata Dev - Aceitaram Minha Proposta</title>
-
-    <link rel="stylesheet" href="/stylesheets/applied.css">
-    <script src="https://code.iconify.design/iconify-icon/2.1.0/iconify-icon.min.js"></script>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Projetos | Contrata-Dev</title>
+  <link rel="stylesheet" href="/stylesheets/HomeD.css">
+  <link rel="stylesheet" href="/stylesheets/HomeE.css">
 </head>
-
 <body>
-
-    <div class="layout">
-
-        <!-- SIDEBAR -->
-        <aside class="sidebar">
-            <img src="/images/logo.webp" class="sidebar-logo">
-
-            <a href="/client/dashboard" class="side-item">
-                <iconify-icon icon="mingcute:home-2-line"></iconify-icon>
-                Home
-            </a>
-
-            <a href="/client/perfil" class="side-item">
-                <iconify-icon icon="ph:user"></iconify-icon>
-                Perfil
-            </a>
-        </aside>
-
-        <!-- CONTEÚDO PRINCIPAL -->
-        <main class="content">
-            <a href="javascript:history.back()" class="back-btn">
-                <iconify-icon icon="mingcute:left-line"></iconify-icon>
-                Voltar
-            </a>
-
-            <h2 class="page-title">pessoas que aceitaram minha proposta</h2>
-
-            <section class="dev-list">
-
-                <% if (devs && devs.length > 0) { %>
-
-                    <% devs.forEach(dev => { %>
-                        <div class="dev-card">
-
-                            <a href="/developer/<%= dev.id %>" style="color:inherit; text-decoration:none; display:flex; flex:1;">
-                              <div class="dev-left">
-                                  <div class="avatar">
-                                    <% if (dev.avatar) { %>
-                                      <img src="<%= dev.avatar %>" alt="" style="border-radius:50%; object-fit:cover;" />
-                                    <% } %>
-                                  </div>
-
-                                  <div class="dev-info">
-                                      <p class="dev-name"><%= dev.name %></p>
-
-                                                                            <div class="tech-row">
-                                                                                    <% (dev.techs||[]).forEach(function(t){ %>
-                                                                                        <% var name = (t||'').trim(); var iconName = (typeof techIconMap !== 'undefined' && techIconMap[name]) ? techIconMap[name] : null; %>
-                                                                                        <% if (iconName) { %>
-                                                                                            <iconify-icon icon="<%= iconName %>" width="20" title="<%= name %>"></iconify-icon>
-                                                                                        <% } else { %>
-                                                                                            <span class="tech-chip"><%= name %></span>
-                                                                                        <% } %>
-                                                                                    <% }) %>
-                                                                            </div>
-                                  </div>
-                              </div>
-                            </a>
-
-                            <div class="actions">
-                                <form action="/client/recusar" method="post" style="display:inline-block;">
-                                    <input type="hidden" name="proposalId" value="<%= dev.proposalId %>">
-                                    <input type="hidden" name="projectId" value="<%= project && project.id ? project.id : '' %>">
-                                    <button class="btn reject">Recusar</button>
-                                </form>
-                                <form action="/client/aceitar" method="post" style="display:inline-block;">
-                                    <input type="hidden" name="proposalId" value="<%= dev.proposalId %>">
-                                    <input type="hidden" name="projectId" value="<%= project && project.id ? project.id : '' %>">
-                                    <button class="btn accept">Aceitar</button>
-                                </form>
-                            </div>
-                        </div>
-                    <% }) %>
-
-                <% } else { %>
-
-                    <p class="empty">Nenhum desenvolvedor aceitou sua proposta ainda.</p>
-
-                <% } %>
-
-            </section>
-        </main>
-    </div>
-
+  <%- include("../header", { home: "/client/dashboard" }) %>
+  <main class="wrap">
+    <a class="back" href="/client/dashboard">← Meus projetos</a>
+    <h1>Candidaturas</h1>
+    <a class="link" href="/solicitacao/<%= project.id %>"><%= project.title %></a>
+    <% if (devs.length) { %>
+      <form class="team-select" id="team" action="/client/aceitar" method="post">
+        <input type="hidden" name="projectId" value="<%= project.id %>">
+        <div>
+          <strong>Selecione uma ou mais pessoas</strong>
+          <p id="selection" aria-live="polite">Ao iniciar, as candidaturas não selecionadas serão recusadas.</p>
+        </div>
+        <button class="primary">Iniciar projeto</button>
+      </form>
+      <script defer src="/javascripts/team.js"></script>
+    <% } %>
+    <section class="grid">
+      <% for (const dev of devs) { %>
+        <article class="project">
+          <label class="choose">
+            <input type="checkbox" form="team" name="proposalId" value="<%= dev.proposalId %>" data-name="<%= dev.name %>">
+            Incluir na equipe
+          </label>
+          <div class="candidate">
+            <% if (dev.avatar) { %><img src="<%= dev.avatar %>" alt=""><% } %>
+            <div><h2><%= dev.name %></h2><a class="link" href="/developer/<%= dev.id %>" target="_blank" rel="noopener">Ver perfil e portfólio ↗</a></div>
+          </div>
+          <div class="tech">
+            <% for (const tech of dev.techs) { %><span><%= tech %></span><% } %>
+          </div>
+          <%- include('../proposal', { proposal: dev.proposal }) %>
+          <a class="link" href="/conversa/<%= dev.proposalId %>">Conversar →</a>
+          <form method="post" class="meta">
+            <input type="hidden" name="projectId" value="<%= project.id %>">
+            <input type="hidden" name="proposalId" value="<%= dev.proposalId %>">
+            <button formaction="/client/recusar" onclick="return confirm('Recusar esta candidatura?')">Recusar</button>
+          </form>
+        </article>
+      <% } %>
+    </section>
+    <% if (!devs.length) { %><p>Nenhuma candidatura pendente para este projeto.</p><% } %>
+  </main>
 </body>
-
 </html>

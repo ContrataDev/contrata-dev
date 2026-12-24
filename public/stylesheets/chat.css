@@ -1,0 +1,67 @@
+body { height:100dvh; min-height:0; overflow:hidden }
+.messenger {
+  width:min(94%, 96rem);
+  margin:clamp(.7rem, 3vh, 2rem) auto;
+  display:grid;
+  grid-template-columns:minmax(19rem, 30%) minmax(0,1fr);
+  min-height:0;
+  padding:0;
+  border:1px solid var(--line);
+  border-radius:.85rem;
+  overflow:hidden;
+  background:var(--ink);
+}
+aside,.room { min-height:0; display:flex; flex-direction:column }
+aside { border-right:1px solid var(--line); background:#121a29 }
+.inbox-head { padding:1.25rem; border-bottom:1px solid var(--line) }
+.inbox-head a,.project-link,.back { color:var(--sand); font-size:.9rem }
+h1 { font-size:1.6rem; margin:.45rem 0 .85rem }
+.inbox-head input,.compose textarea {
+  display:block; width:100%; background:var(--ink); color:var(--cream);
+  padding:.75rem 1rem; font:inherit; font-size:1rem; border:1px solid var(--line); border-radius:1.5rem;
+}
+.contacts,#thread { overflow:auto; overscroll-behavior:contain; scrollbar-color:#414957 transparent; scrollbar-width:thin }
+.contact,.room-head { display:flex; align-items:center; gap:.85rem; padding:1rem 1.2rem; border-bottom:1px solid var(--line) }
+.contact:hover,.room-head,.compose,.closed { background:var(--panel) }
+.contact[aria-current] { background:#34202f; box-shadow:inset .2rem 0 #c46780 }
+.portrait { display:grid; place-items:center; width:2.9rem; height:2.9rem; flex:none; font-weight:700; border-radius:50%; overflow:hidden; background:#743147 }
+.portrait img { width:100%; height:100%; object-fit:cover; min-height:0 }
+.portrait svg { width:1.55rem; height:1.55rem }
+.info { min-width:0; flex:1 }
+.info div { display:flex; gap:.5rem; justify-content:space-between; align-items:center }
+.info strong,.info p,.info span { display:block; text-overflow:ellipsis; overflow:hidden; white-space:nowrap }
+.info small { flex:none; font-size:.75rem }
+.info p { margin:0; font-size:.83rem; color:var(--sand) }
+.info span,.closed,#nothing { font-size:.9rem; color:var(--secondary) }
+.info b { font-size:.75rem; padding:0 .35rem; color:white; border-radius:1rem; background:var(--wine) }
+.welcome { display:grid; align-content:center; justify-items:center; text-align:center; padding:2rem }
+.welcome svg { color:var(--sand); width:3.6rem; height:3.6rem; stroke-width:1.1; margin-bottom:1rem }
+.room { background:radial-gradient(#ffffff08 1px, transparent 1px) 0 0 / 1.15rem 1.15rem }
+#thread { flex:1; display:flex; flex-direction:column; margin:0; padding:1.2rem clamp(.8rem,4vw,4rem); gap:.45rem; list-style:none }
+#thread li { flex:none; overflow-wrap:anywhere }
+.date,.hint { align-self:center; margin:.65rem 0; padding:.3rem .8rem; border-radius:.6rem; color:var(--secondary); background:var(--panel); font-size:.82rem; text-align:center }
+.bubble { max-width:min(78%,40rem); background:#232e40; border-radius:.2rem .95rem .95rem; padding:.55rem .85rem; align-self:flex-start }
+.bubble.mine { background:#762e46; border-radius:.95rem .2rem .95rem .95rem; align-self:flex-end }
+.bubble strong { display:block; font-size:.85rem; color:var(--sand) }
+.bubble span { white-space:pre-wrap }
+.bubble small { float:right; font-size:.72rem; margin:.5rem 0 0 .85rem; color:#ded1c5 }
+.compose { display:grid; grid-template-columns:1fr auto; align-items:end; gap:.75rem; padding:.8rem 1rem }
+.compose textarea { resize:none; min-height:3rem; max-height:8rem }
+.compose button { display:grid; place-items:center; width:3rem; height:3rem; border-radius:50%; padding:0; background:var(--wine); color:var(--cream) }
+.compose button:hover { background:var(--wine-hover) }
+.compose button:disabled { opacity:.6 }
+.compose p { grid-column:1 / -1; color:var(--sand) }
+.closed,#nothing { padding:1rem; text-align:center; margin:0 }
+.back { display:none }
+@media(max-width:760px) {
+  .messenger { width:100%; margin:0; border:0; border-radius:0; grid-template-columns:minmax(0,1fr) }
+  .open aside,.welcome { display:none }
+  .back { display:block; font-size:1.35rem }
+  .room-head { gap:.6rem; padding:.75rem }
+  .room-head .portrait { width:2.25rem; height:2.25rem }
+  .project-link { font-size:.8rem }
+  .compose { padding:.65rem .75rem max(.65rem,env(safe-area-inset-bottom)) }
+}
+
+.embedded .messenger { margin:0; width:100%; grid-template-columns:minmax(0,1fr); border:none }
+.embedded aside,.embedded .back,.embedded .project-link { display:none }

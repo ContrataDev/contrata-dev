@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content">
+  <title>Conversas | Contrata-Dev</title>
+  <link rel="stylesheet" href="/stylesheets/HomeD.css">
+  <link rel="stylesheet" href="/stylesheets/chat.css">
+  <script defer src="/javascripts/chat.js"></script>
+</head>
+<body class="<%= locals.embed ? 'embedded' : '' %>">
+  <% if (!locals.embed) { %><%- include("header", { home }) %><% } %>
+  <main class="messenger <%= active ? 'open' : '' %>">
+    <aside>
+      <div class="inbox-head">
+        <a href="<%= home %>">← Painel</a>
+        <h1>Conversas</h1>
+        <input type="search" placeholder="Buscar pessoa ou projeto" aria-label="Buscar pessoa ou projeto">
+      </div>
+      <nav class="contacts" aria-label="Lista de conversas">
+        <%- include('contacts') %>
+      </nav>
+    </aside>
+    <% if (active) { %>
+      <%- include('client/chat') %>
+    <% } else { %>
+      <div class="welcome">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16v13H9l-5 4zM8 9h8M8 12h5"/></svg>
+        <h2><%= items.length ? 'Selecione uma conversa' : 'Mensagens do projeto' %></h2>
+        <p>As conversas privadas ficam separadas do grupo da equipe.</p>
+      </div>
+    <% } %>
+  </main>
+</body>
+</html>

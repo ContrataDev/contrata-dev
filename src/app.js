@@ -49,10 +49,12 @@ app.use(function (err, req, res, next) {
 
   // render the error page
   res.status(err.status || 500);
-  res.render("error");
+  res.render("public/error", {
+    message: res.statusCode === 404 ? "Página não encontrada" : "Não foi possível concluir a solicitação",
+  });
 });
 
-(async () => {
+if (process.env.NODE_ENV !== "test") (async () => {
   try {
     await sequelize.authenticate();
     console.log("✅ Conexão com o banco estabelecida!");

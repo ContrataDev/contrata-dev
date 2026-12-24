@@ -1,99 +1,44 @@
-<!DOCTYPE html>
-<html lang="pt-br">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <link rel="stylesheet" href="/stylesheets/auth.css" />
-    <title>Contrata-Dev</title>
-    <script defer src="/javascripts/auth.js"></script>
-    <script
-      async
-      src="https://kit.fontawesome.com/bbd511b314.js"
-      crossorigin="anonymous"
-    ></script>
-  </head>
-
-  <body>
-    <div class="containerAll">
-      <div class="card loginActive">
-        <!-- LOGIN -->
-        <div class="login">
-          <div class="formLogin">
-            <h2>Login</h2>
-            <form id="loginForm" method="post" action="/auth/password">
-              <input type="email" name="email" placeholder="E-mail" required />
-              <input
-                type="password"
-                name="password"
-                placeholder="Senha"
-                required
-              />
-              <button type="submit">Entrar</button>
-            </form>
-          </div>
-          <div class="facaLogin">
-            <h2>Já tem uma conta?</h2>
-            <p>Entre agora</p>
-            <button class="loginButton">Faça Login</button>
-          </div>
-        </div>
-
-        <!-- CADASTRO -->
-        <div class="cadastro">
-          <div class="formCadastro">
-            <h2>Cadastro</h2>
-            <form id="registerForm" method="post">
-              <input
-                type="text"
-                name="name"
-                placeholder="Nome Completo"
-                required
-              />
-              <input type="email" name="email" placeholder="E-mail" required />
-              <input
-                type="password"
-                name="password"
-                placeholder="Senha"
-                required
-              />
-              <input
-                type="password"
-                name="confirmPassword"
-                placeholder="Confirme sua senha"
-                required
-              />
-
-              <div>
-                <input
-                  type="radio"
-                  id="desenvolvedor"
-                  name="tipoUsuario"
-                  value="dev"
-                  required
-                />
-                <label for="desenvolvedor">Desenvolvedor</label>
-              </div>
-
-              <div>
-                <input
-                  type="radio"
-                  id="contratante"
-                  name="tipoUsuario"
-                  value="contractor"
-                />
-                <label for="contratante">Contratante</label>
-              </div>
-
-              <button type="submit">Cadastrar</button>
-            </form>
-          </div>
-          <div class="facaCadastro">
-            <h2>Não tem uma conta?</h2>
-            <p>Crie uma e aproveite as oportunidades</p>
-            <button class="cadastroButton">Cadastre-se</button>
-          </div>
-        </div>
-      </div>
-    </div>
-  </body>
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Acesso | Contrata-Dev</title>
+  <link rel="stylesheet" href="/stylesheets/land.css">
+  <link rel="stylesheet" href="/stylesheets/auth.css">
+  <script defer src="/javascripts/auth.js"></script>
+</head>
+<body>
+  <header>
+    <a href="/"><img src="/images/logo.png" alt="Contrata-Dev"></a>
+    <a href="/">← Início</a>
+  </header>
+  <main>
+    <section class="access">
+      <h1><%= signup ? 'Crie sua conta' : 'Boas-vindas!' %></h1>
+      <p role="status"><%= feedback %></p>
+      <form method="post" action="<%= signup ? '/auth/register' : '/auth/password' %>">
+        <% if (signup) { %>
+          <fieldset>
+            <legend>Como você quer participar?</legend>
+            <label><input type="radio" name="tipoUsuario" value="dev" required <%= role === 'dev' ? 'checked' : '' %>> Desenvolver</label>
+            <label><input type="radio" name="tipoUsuario" value="contractor" required <%= role === 'contractor' ? 'checked' : '' %>> Contratar</label>
+          </fieldset>
+          <label>Nome completo<input name="name" autocomplete="name" required maxlength="255"></label>
+        <% } %>
+        <label>E-mail<input type="email" name="email" autocomplete="username" required maxlength="255"></label>
+        <label>Senha<input type="password" name="password" autocomplete="<%= signup ? 'new-password' : 'current-password' %>" required></label>
+        <% if (signup) { %>
+          <label>Confirme a senha<input type="password" name="confirmPassword" autocomplete="new-password" required></label>
+        <% } %>
+        <button type="button" hidden>Mostrar senha</button>
+        <button type="submit" class="primary"><%= signup ? 'Criar conta' : 'Entrar' %></button>
+      </form>
+    </section>
+    <aside>
+      <h2><%= signup ? 'Já tem uma conta?' : 'Ainda não tem conta?' %></h2>
+      <a href="/auth?type=<%= signup ? 'login' : 'cadastro' %>"><%= signup ? 'Entrar' : 'Cadastre-se' %></a>
+    </aside>
+  </main>
+</body>
 </html>

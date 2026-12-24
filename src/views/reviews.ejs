@@ -1,0 +1,11 @@
+<section class="ratings" id="avaliacoes">
+  <h2>Avaliações <%= reviews.length ? '· ' + (reviews.reduce((sum,r) => sum + r.stars, 0) / reviews.length).toFixed(1).replace('.', ',') + ' de 5' : '' %></h2>
+  <% if (!reviews.length) { %><p>Sem avaliações até o momento.</p><% } %>
+  <% for (const review of reviews) { %>
+    <article>
+      <strong aria-label="<%= review.stars %> de 5"><%= '★'.repeat(review.stars) + '☆'.repeat(5-review.stars) %></strong>
+      <small><%= review.createdAt.toLocaleDateString('pt-BR') %></small>
+      <p><%= review.comment %></p>
+    </article>
+  <% } %>
+</section>

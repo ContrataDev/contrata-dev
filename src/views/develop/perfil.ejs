@@ -1,105 +1,82 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="pt-BR">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <script
-      src="https://code.iconify.design/iconify-icon/1.0.7/iconify-icon.min.js"
-      await
-    ></script>
-    <link rel="stylesheet" href="/stylesheets/Perfil.css" />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&display=swap"
-      rel="stylesheet"
-    />
-
-    <title>Contrata-Dev</title>
-  </head>
-  <body>
-    <div class="perfil-container">
-      <!-- Botão voltar -->
-      <div class="voltar">
-        <a class="voltar" href="/develop/dashboard">
-        <iconify-icon icon="iconamoon:arrow-left-2" width="20"></iconify-icon>
-        Voltar
-        </a>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Perfil | Contrata-Dev</title>
+  <link rel="stylesheet" href="/stylesheets/HomeD.css">
+  <link rel="stylesheet" href="/stylesheets/HomeE.css">
+  <link rel="stylesheet" href="/stylesheets/projects.css">
+  <script defer src="https://code.iconify.design/iconify-icon/1.0.7/iconify-icon.min.js"></script>
+</head>
+<body>
+  <%- include("../header", { home }) %>
+  <main class="wrap profile-page">
+    <a class="back" href="<%= hiring ? '/client/explorar' : home %>">← <%= hiring ? 'Explorar desenvolvedores' : 'Voltar' %></a>
+    <%- include('../cover', { owner, cover }) %>
+    <div class="candidate identity">
+      <% if (avatar) { %><img src="<%= avatar %>" alt=""><% } else { %><span><%= d.User.name[0].toUpperCase() %></span><% } %>
+      <div>
+        <small>Membro desde <%= d.User.createdAt.toLocaleDateString('pt-BR',{month:'long',year:'numeric'}) %></small>
+        <h1><%= d.User.name %></h1>
+        <p><%= [({junior:'Júnior',pleno:'Pleno',senior:'Sênior'})[d.seniority],d.availability,d.country].filter(Boolean).join(' · ') %></p>
       </div>
-
-      <div class="conteudo">
-        <!-- Coluna esquerda -->
-        <div class="col-esquerda">
-          <div class="avatar">
-            <% if (developer && developer.avatar) { %>
-              <img src="<%= developer.avatar %>" alt="" style="width:100%; height:100%; border-radius:50%; object-fit:cover;" />
-            <% } else { %>
-              <!--aqui vai ficar a img de perfil do usuario  -->
-            <% } %>
-          </div>
-          <h2><%= developer && developer.User ? developer.User.name : 'Nome do Usuário' %></h2>
-
-          <div class="tecnologias">
-            <p>Tecnologias</p>
-            <div class="tech-icons">
-              <% if (typeof techIconMap !== 'undefined' && developer && developer.TechnologyStacks && developer.TechnologyStacks.length) { %>
-                <% developer.TechnologyStacks.forEach(function(ts){ %>
-                  <% var name = ts.name || ts; var icon = techIconMap[name] || null; %>
-                  <% if (icon) { %>
-                    <iconify-icon icon="<%= icon %>" width="28" title="<%= name %>"></iconify-icon>
-                  <% } else { %>
-                    <span class="tech-chip"><%= name %></span>
-                  <% } %>
-                <% }) %>
-              <% } else if (developer && developer.TechnologyStacks && developer.TechnologyStacks.length) { %>
-                <% developer.TechnologyStacks.forEach(function(ts){ %>
-                  <span class="tech-chip"><%= ts.name || ts %></span>
-                <% }) %>
-              <% } else { %>
-                <p class="muted">Nenhuma tecnologia cadastrada</p>
-              <% } %>
-            </div>
-          </div>
-
-          <% if (typeof isOwner !== 'undefined' ? isOwner : true) { %>
-            <a href="/develop/edit-perfil" class="btn-editar">Editar Perfil</a>
-          <% } %>
-        </div>
-
-        <!-- Coluna direita -->
-        <div class="col-direita">
-          <h2>Informações do Perfil</h2>
-          <div class="info-box">
-            <p><strong>Email</strong></p>
-            <input type="text" value="<%= developer && developer.User ? developer.User.email : 'nome@example.com.br' %>" readonly />
-
-            <p><strong>Telefone</strong></p>
-            <input type="text" value="<%= developer && developer.phone ? developer.phone : '+XX (XX) XXXXX-XXXX' %>" readonly />
-
-            <p><strong>País</strong></p>
-            <input type="text" value="<%= developer && developer.country ? developer.country : 'Brasil' %>" readonly />
-          </div>
-
-          <!-- Projetos -->
-          <div class="projetos">
-            <h3>Projetos</h3>
-            <% if (developer && developer.PortfolioItems && developer.PortfolioItems.length) { %>
-              <% developer.PortfolioItems.forEach(function(card){ %>
-                <div class="projeto-card">
-                  <iconify-icon icon="mdi:github" width="62"></iconify-icon>
-                  <div>
-                    <p><%= card.title %></p>
-                    <p>Link: <%= card.url || card.link %></p>
-                  </div>
-                </div>
-              <% }) %>
-            <% } else { %>
-              <p class="muted">Nenhum projeto encontrado</p>
-            <% } %>
-            <!-- Repita os cards para mais projetos -->
-          </div>
-        </div>
-      </div>
+      <% if (owner) { %><a class="primary" href="/develop/edit-perfil">Editar perfil</a><% } %>
+      <% if (hiring) { %>
+        <form action="/client/favoritos/<%= d.id %>" method="post">
+          <button class="link" name="remove" value="<%= favorite?'1':'' %>"><%= favorite?'★ Remover dos favoritos':'☆ Favoritar' %></button>
+        </form>
+      <% } %>
     </div>
-  </body>
+    <%- include('../score', { reviews }) %>
+    <% if (hiring && projects.length) { %>
+      <form class="tools direct-invite" action="/client/convidar" method="post">
+        <input type="hidden" name="developerId" value="<%= d.id %>">
+        <select name="projectId" aria-label="Projeto para convite">
+          <% for (const p of projects) { %><option value="<%= p.id %>"><%= p.title %></option><% } %>
+        </select>
+        <button class="primary">Convidar para o projeto</button>
+      </form>
+    <% } %>
+    <div class="bio">
+      <section>
+        <h2>Sobre</h2>
+        <p class="description"><%= d.User.bio || 'Sem apresentação.' %></p>
+        <% if (owner) { %><div class="private"><small>Somente você</small><p><%= [d.User.email,d.phone].filter(Boolean).join(' · ') %></p></div><% } %>
+      </section>
+      <section>
+        <h2>Tecnologias</h2>
+        <div class="tech">
+          <% for (const t of d.TechnologyStacks) { %>
+            <span><% if (techIconMap[t.name]) { %><iconify-icon icon="<%= techIconMap[t.name] %>"></iconify-icon><% } %><%= t.name %></span>
+          <% } %>
+          <% if (!d.TechnologyStacks.length) { %><small>Nenhuma tecnologia cadastrada.</small><% } %>
+        </div>
+      </section>
+    </div>
+    <section>
+      <div class="heading"><h2>Portfólio · <%= d.PortfolioItems.length %></h2>
+        <% if (owner) { %><a class="link" href="/develop/edit-perfil#portfolio">Gerenciar projetos →</a><% } %>
+      </div>
+      <div class="grid">
+        <% for (const item of d.PortfolioItems) { %>
+          <article class="work-sample">
+            <% if (previews.has(item.id)) { %>
+              <img src="/imagem/portfolio/<%= previews.get(item.id) %>" alt="" loading="lazy">
+            <% } else { %><div class="placeholder" aria-hidden="true">&lt;/&gt;</div><% } %>
+            <div>
+              <h3><%= item.title %></h3>
+              <p><%= item.description %></p>
+              <small><%= item.techUsed %></small>
+              <% if (safeUrl(item.url)) { %><a class="link" href="<%= safeUrl(item.url) %>" target="_blank" rel="noopener noreferrer">Ver projeto ↗</a><% } %>
+              <% if (owner) { %><%- include('../image-form', { item, image:previews.has(item.id) }) %><% } %>
+            </div>
+          </article>
+        <% } %>
+      </div>
+      <% if (!d.PortfolioItems.length) { %><p>Nenhum projeto publicado.</p><% } %>
+    </section>
+    <%- include('../reviews', { reviews }) %>
+  </main>
+</body>
 </html>

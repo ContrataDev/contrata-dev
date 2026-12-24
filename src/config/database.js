@@ -1,5 +1,10 @@
 import { Sequelize } from "sequelize";
 import "mysql2";
+import dotenv from "dotenv";
+
+if (!process.env.NODE_ENV || process.env.NODE_ENV === "development") {
+	dotenv.config({ path: ".env.local", override: true, quiet: true });
+}
 
 const dbName = process.env.DB_NAME;
 const dbHost = process.env.DB_HOST;

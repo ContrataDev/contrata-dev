@@ -1,0 +1,10 @@
+<fieldset class="portfolio-item">
+  <input type="hidden" name="itemId" value="<%= item.id || 0 %>">
+  <div class="pair">
+    <label>Título<input required name="title" value="<%= item.title %>" maxlength="255"></label>
+    <label>Link<input name="url" type="url" placeholder="https://" maxlength="255" value="<%= item.url %>"></label>
+  </div>
+  <label>Descrição<textarea name="description" rows="2" maxlength="1000"><%= item.description %></textarea></label>
+  <label>Tecnologias usadas<input name="techUsed" maxlength="255" value="<%= item.techUsed %>"></label>
+  <button type="button" data-remove>Remover projeto</button>
+</fieldset>

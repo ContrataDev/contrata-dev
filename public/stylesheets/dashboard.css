@@ -1,0 +1,34 @@
+.container { height: auto; min-height: calc(100svh - 61px) }
+.sidebar li, .sidebar li a { color: var(--cream) }
+.sidebar a { display: flex; align-items: center; text-decoration: none }
+.sidebar button { color: inherit; font: inherit; background: none; border: none; cursor: pointer }
+.main-content { min-width: 0 }
+.header { flex-wrap: wrap; gap: 16px }
+.header h1 { font-size: clamp(1.5rem, 3vw, 2rem); letter-spacing: -.04em }
+.btn-criar { background: var(--wine); color: var(--cream); font-weight: 600; border-radius: 10px }
+.status { height: auto; background: transparent; padding: 0; margin: 26px 0 14px }
+.status h2 { font-size: 1rem; color: var(--secondary) }
+.cards-container {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 310px), 1fr));
+  gap: 18px;
+}
+.cards-container > a { min-width: 0 }
+.cards-container .card {
+  width: 100%;
+  height: 100%;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--panel);
+  overflow-wrap: anywhere;
+}
+.cards-container .card:hover { border-color: var(--sand) }
+.card .prazo { position: static }
+.card .tech-chip { background: var(--sand); color: var(--ink); margin-top: 5px }
+@media (max-width: 720px) {
+  .container { display: block }
+  .sidebar { width: 100%; padding: 0 16px; border: none; border-bottom: 1px solid var(--line) }
+  .sidebar ul { display: flex; align-items: center; gap: 18px }
+  .sidebar li:last-child { margin-left: auto }
+  .main-content { padding: 22px 16px }
+}

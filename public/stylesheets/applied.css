@@ -1,3 +1,4 @@
+@import url("./theme.css");
 * {
     margin: 0;
     padding: 0;
@@ -5,9 +6,9 @@
 }
 
 body {
-    background: #0e1525;
+    background: var(--navy);
     font-family: Inter, sans-serif;
-    color: #fff;
+    color: var(--cream);
 }
 
 /* LAYOUT */
@@ -19,8 +20,8 @@ body {
 .sidebar {
     width: 220px;
     height: 100vh;
-    background: #0b1120;
-    border-right: 1px solid #1f2937;
+    background: var(--ink);
+    border-right: 1px solid var(--line);
     padding: 20px;
 }
 
@@ -33,14 +34,14 @@ body {
     display: flex;
     align-items: center;
     gap: 10px;
-    color: #c9c9c9;
+    color: var(--secondary);
     padding: 10px 0;
     text-decoration: none;
     font-size: 16px;
 }
 
 .side-item:hover {
-    color: #fff;
+    color: var(--cream);
 }
 
 /* CONTEÚDO */
@@ -53,13 +54,13 @@ body {
     display: flex;
     align-items: center;
     gap: 5px;
-    color: #c9c9c9;
+    color: var(--secondary);
     text-decoration: none;
     margin-bottom: 20px;
 }
 
 .page-title {
-    background: #1c2333;
+    background: var(--panel);
     padding: 20px;
     font-size: 22px;
     margin-bottom: 30px;
@@ -74,7 +75,7 @@ body {
 }
 
 .dev-card {
-    background: #1c2333;
+    background: var(--panel);
     padding: 18px;
     border-radius: 10px;
 
@@ -141,12 +142,12 @@ body {
 
 .reject {
     background: #374151;
-    color: #fff;
+    color: var(--cream);
 }
 
 .accept {
-    background: #f97316;
-    color: #fff;
+    background: var(--wine);
+    color: var(--cream);
 }
 
 .empty {

@@ -32,22 +32,25 @@ export async function getAllProjects(req, res, next) {
   try {
     const { status, minBudget, maxBudget, title } = req.query;
 
-    const where = {};
-    if (status) where.status = status;
+    const where = { status: ["open", "in_progress", "completed"] };
+    if (status) {
+      if (!where.status.includes(status)) return res.json([]);
+      where.status = status;
+    }
     if (minBudget || maxBudget) {
       where.budget = {};
       if (minBudget)
-        where.budget[models.Sequelize.Op.gte] = parseFloat(minBudget);
+        where.budget[Op.gte] = parseFloat(minBudget);
       if (maxBudget)
-        where.budget[models.Sequelize.Op.lte] = parseFloat(maxBudget);
+        where.budget[Op.lte] = parseFloat(maxBudget);
     }
     if (title) {
-      where.title = { [models.Sequelize.Op.iLike]: `%${title}%` };
+      where.title = { [Op.like]: `%${title}%` };
     }
 
     const projects = await Project.findAll({
       where,
-      include: [{ model: Client, attributes: ["name", "email"] }],
+      include: [{ model: Client, attributes: ["id", "companyName"] }],
     });
 
     res.json(projects);
@@ -60,7 +63,7 @@ export async function getProjectById(req, res, next) {
   try {
     const { id } = req.params;
     const project = await Project.findByPk(id, {
-      include: [{ model: Client, attributes: ["name", "email"] }],
+      include: [{ model: Client, attributes: ["id", "companyName"] }],
     });
 
     if (!project) return next(createError(404, "Projeto não encontrado"));
@@ -116,7 +119,7 @@ export async function recommendDevelopers(req, res, next) {
     }
 
     if (project.status === "open") {
-      where.availability = { [Op.iLike]: "%disponível%" };
+      where.availability = { [Op.like]: "%disponível%" };
     }
 
     // exemplo simples: buscar por stack no título/descrição
@@ -126,15 +129,15 @@ export async function recommendDevelopers(req, res, next) {
         " " +
         project.description
       ).toLowerCase();
-      if (keywords.includes("node")) where.stack = { [Op.iLike]: "%node%" };
-      if (keywords.includes("react")) where.stack = { [Op.iLike]: "%react%" };
-      if (keywords.includes("python")) where.stack = { [Op.iLike]: "%python%" };
+      if (keywords.includes("node")) where.stack = { [Op.like]: "%node%" };
+      if (keywords.includes("react")) where.stack = { [Op.like]: "%react%" };
+      if (keywords.includes("python")) where.stack = { [Op.like]: "%python%" };
     }
 
     const developers = await Developer.findAll({
       where,
-      limit: 10,
-      include: [{ model: models.User, attributes: ["name", "email"] }],
+      limit: 10, attributes: { exclude: ["phone"] },
+      include: [{ model: models.User, attributes: ["name"] }],
     });
 
     res.json({

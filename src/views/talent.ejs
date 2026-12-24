@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Explorar desenvolvedores | Contrata-Dev</title>
+  <link rel="stylesheet" href="/stylesheets/HomeD.css">
+  <link rel="stylesheet" href="/stylesheets/HomeE.css">
+  <link rel="stylesheet" href="/stylesheets/projects.css">
+  
+</head>
+<body>
+  <%- include("header", { home }) %>
+  <main class="wrap">
+    <a class="back" href="/client/dashboard">← Meus projetos</a>
+    <h1>Explorar desenvolvedores</h1>
+    <p>Encontre profissionais e convide uma ou mais pessoas a enviar propostas.</p>
+    <form class="sheet finder" action="/client/explorar">
+      <label>Nome ou tecnologias<input type="search" name="q" placeholder="Ex. React, Node.js" value="<%= filters.q %>"></label>
+      <label>Experiência<select name="level"><option value="">Todos os níveis</option>
+        <% for (const [v,t] of Object.entries({junior:'Júnior',pleno:'Pleno',senior:'Sênior'})) { %>
+          <option value="<%= v %>" <%= filters.level===v?'selected':'' %>><%= t %></option>
+        <% } %></select></label>
+      <label>Disponibilidade<select name="availability"><option value="">Qualquer</option>
+        <% for (const v of ['Disponível','Parcial','Indisponível']) { %><option <%= filters.availability===v?'selected':'' %>><%= v %></option><% } %></select></label>
+      <label>Avaliação<select name="rating"><option value="">Todas</option>
+        <% for (const n of [3,4,4.5,5]) { %><option value="<%= n %>" <%= Number(filters.rating)===n?'selected':'' %>><%= n %> ou mais</option><% } %></select></label>
+      <label class="remove"><input type="checkbox" name="favorites" value="1" <%= filters.favorites?'checked':'' %>> Favoritos</label>
+      <button class="primary">Buscar</button>
+      <% if (project) { %><label class="target">Projeto para convite<select name="project" onchange="this.form.requestSubmit()">
+        <% for (const p of projects) { %><option value="<%= p.id %>" <%= project.id===p.id?'selected':'' %>><%= p.title %></option><% } %>
+      </select></label><% } %>
+      <a class="link" href="/client/explorar">Limpar filtros</a>
+    </form>
+    <% if (notice) { %><p role="status"><%= notice %></p><% } %>
+    <section class="heading">
+      <h2>Profissionais · <%= total %></h2>
+      <% if (!project) { %><a href="/client/create" class="link">Publique um projeto para convidar →</a><% } %>
+    </section>
+    <form method="post" action="/client/convidar" id="invite">
+      <div class="grid">
+        <% for (const d of rows) { %>
+          <article class="project talent">
+            <div class="candidate">
+              <% if (avatars.get(d.id)) { %><img src="<%= avatars.get(d.id) %>" alt=""><% } else { %><span class="letter"><%= d.User.name.slice(0,1).toUpperCase() %></span><% } %>
+              <div><h2><%= saved.has(d.id)?'★ ':'' %><%= d.User.name %></h2>
+                <small><%= scores.has(d.userId)?'★ '+scores.get(d.userId).toFixed(1):'Sem avaliações' %></small>
+              </div>
+            </div>
+            <p><%= [({junior:'Júnior',pleno:'Pleno',senior:'Sênior'})[d.seniority],d.availability,d.country].filter(Boolean).join(' · ') %></p>
+            <p><%= d.User.bio %></p>
+            <div class="tech"><% for (const t of d.TechnologyStacks) { %><span><%= t.name %></span><% } %></div>
+            <div class="meta">
+              <a class="link" target="_blank" rel="noopener" href="/developer/<%= d.id %>">Ver perfil ↗</a>
+              <% if (state.has(d.id)) { %><small><%= state.get(d.id) %></small><% } else if (project) { %>
+                <label class="choose"><input type="checkbox" name="developerId" value="<%= d.id %>">Selecionar</label>
+              <% } %>
+            </div>
+          </article>
+        <% } %>
+      </div>
+      <% if (!total) { %><p>Não encontramos perfis com esses filtros.</p><% } %>
+      <% if (project && rows.length) { %>
+        <div class="team-select invite-action">
+          <input type="hidden" name="projectId" value="<%= project.id %>">
+          <div><strong><%= project.title %></strong><p>O convite permite enviar uma proposta. A contratação é feita em Candidaturas.</p></div>
+          <button class="primary">Enviar convites</button>
+        </div>
+      <% } %>
+    </form>
+    <div class="tools">
+      <% if (page>1) { %><a href="<%= pageUrl(page-1) %>">← Anterior</a><% } %>
+      <% if (page*18 < total) { %><a href="<%= pageUrl(page+1) %>">Próxima →</a><% } %>
+    </div>
+    <script>
+      const form = document.querySelector('#invite');
+      const button = form.querySelector('button');
+      function countPeople() {
+        const count = form.querySelectorAll(':checked').length;
+        button.disabled = !count;
+        button.textContent = 'Enviar convites (' + count + ')';
+      }
+      if (button) {
+        form.onchange = countPeople;
+        countPeople();
+      }
+    </script>
+  </main>
+</body>
+</html>

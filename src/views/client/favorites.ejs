@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Favoritos | Contrata-Dev</title>
+  <link rel="stylesheet" href="/stylesheets/HomeD.css">
+  <link rel="stylesheet" href="/stylesheets/HomeE.css">
+</head>
+<body>
+  <%- include("../header", { home: "/client/dashboard" }) %>
+  <main class="wrap narrow">
+    <a class="back" href="/client/dashboard">← Meus projetos</a>
+    <h1>Desenvolvedores favoritos</h1>
+    <a class="link" href="/client/explorar?favorites=1">Convidar favoritos para um projeto →</a>
+    <div class="records">
+      <% for (const fav of favorites) { const d = fav.Developer; %>
+        <div class="row">
+          <a href="/developer/<%= d.id %>" class="candidate">
+            <% if (d.avatar) { %><img src="<%= avatarOf(d) %>" alt=""><% } %>
+            <div><b><%= d.User.name %> →</b><p><%= d.TechnologyStacks.map(t=>t.name).join(' · ') %></p></div>
+          </a>
+          <form action="/client/favoritos/<%= d.id %>" method="post">
+            <input name="list" value="1" type="hidden"><button name="remove" value="1">Remover</button>
+          </form>
+        </div>
+      <% } %>
+      <% if (!favorites.length) { %><p>Abra o perfil de um candidato e selecione “Favoritar” para encontrá-lo aqui.</p><% } %>
+    </div>
+  </main>
+</body>
+</html>
